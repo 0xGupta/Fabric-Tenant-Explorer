@@ -1,0 +1,1817 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fabric Tenant Explorer</title>
+  <style>
+    :root {
+      --bg: #f4f2ec;
+      --panel: #fffdf8;
+      --panel-alt: #f0ece2;
+      --text: #25241f;
+      --muted: #6c675c;
+      --line: #d5cebf;
+      --accent: #0f6e56;
+      --accent-soft: #1d9e75;
+      --warn: #c07800;
+      --danger: #b23b2a;
+      --ok: #1f7a3f;
+      --shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+      --radius: 12px;
+      --font-ui: "Trebuchet MS", "Verdana", "Tahoma", sans-serif;
+      --font-head: "Gill Sans", "Trebuchet MS", sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1d2124;
+      --panel: #252a2f;
+      --panel-alt: #303841;
+      --text: #f0ece5;
+      --muted: #b5aea2;
+      --line: #4c5662;
+      --accent: #49bb96;
+      --accent-soft: #6ed1b0;
+      --warn: #f5b741;
+      --danger: #ef7e6f;
+      --ok: #7bd39a;
+      --shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      background: radial-gradient(circle at 14% 10%, #e7f4ee 0%, transparent 35%), var(--bg);
+      color: var(--text);
+      font-family: var(--font-ui);
+    }
+
+    #app {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    #sidebar {
+      border-right: 1px solid var(--line);
+      background: linear-gradient(180deg, var(--panel) 0%, var(--panel-alt) 100%);
+      padding: 14px;
+      overflow-y: auto;
+    }
+
+    #main {
+      position: relative;
+      display: grid;
+      grid-template-rows: 42px 1fr;
+      min-width: 0;
+    }
+
+    #toolbar {
+      border-bottom: 1px solid var(--line);
+      background: var(--panel);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+    }
+
+    .spacer {
+      flex: 1;
+    }
+
+    button, .button-link {
+      background: var(--panel-alt);
+      color: var(--text);
+      border: 1px solid var(--line);
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font: 600 12px var(--font-ui);
+      text-decoration: none;
+    }
+
+    button:hover, .button-link:hover {
+      border-color: var(--accent);
+    }
+
+    #graphWrap {
+      position: relative;
+      overflow: hidden;
+    }
+
+    #graph {
+      width: 100%;
+      height: 100%;
+      display: block;
+      background:
+        radial-gradient(circle at 85% 20%, rgba(30, 100, 75, 0.12), transparent 24%),
+        radial-gradient(circle at 10% 80%, rgba(180, 150, 80, 0.1), transparent 24%),
+        var(--bg);
+    }
+
+    #dropZone {
+      position: absolute;
+      inset: 18% 20%;
+      border: 2px dashed var(--line);
+      border-radius: var(--radius);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      background: rgba(255, 255, 255, 0.66);
+      backdrop-filter: blur(2px);
+      color: var(--muted);
+      box-shadow: var(--shadow);
+      z-index: 5;
+    }
+
+    #dropZone.active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    #banner {
+      position: absolute;
+      top: 52px;
+      left: 10px;
+      right: 10px;
+      z-index: 8;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .banner-item {
+      border: 1px solid #d49a3f;
+      background: #ffe8c5;
+      color: #6a4500;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      pointer-events: auto;
+    }
+
+    .section {
+      margin-bottom: 14px;
+    }
+
+    .section h3 {
+      font-size: 11px;
+      margin: 0 0 8px 0;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .headline {
+      font: 700 18px var(--font-head);
+      margin: 0;
+    }
+
+    .subline {
+      margin: 2px 0 8px 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 11px;
+      background: var(--panel);
+    }
+
+    .warn-badge {
+      border-color: #f1b44f;
+      color: #8a5200;
+      background: #fff1d8;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .metric {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--panel);
+      padding: 8px;
+    }
+
+    .metric .value {
+      font: 700 18px var(--font-head);
+      line-height: 1;
+    }
+
+    .metric .label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .bar {
+      display: flex;
+      width: 100%;
+      height: 14px;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: #d8d8d8;
+    }
+
+    .seg-fabric { background: #1d9e75; }
+    .seg-premium { background: #7f77dd; }
+    .seg-embedded { background: #ef9f27; }
+    .seg-shared { background: #888780; }
+
+    .legend-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      margin-top: 6px;
+      color: var(--muted);
+    }
+
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 6px 0;
+      font-size: 12px;
+    }
+
+    .filter-row input[type="search"] {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 7px 8px;
+      background: var(--panel);
+      color: var(--text);
+    }
+
+    .audit-list {
+      display: grid;
+      gap: 6px;
+    }
+
+    .audit-item {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: 9px;
+      padding: 7px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .audit-item:hover {
+      border-color: var(--accent);
+    }
+
+    .action-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    #tooltip {
+      position: fixed;
+      display: none;
+      z-index: 20;
+      min-width: 220px;
+      max-width: 320px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      padding: 10px;
+      font-size: 12px;
+      pointer-events: none;
+      white-space: normal;
+    }
+
+    #rightPanel {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 380px;
+      height: 100%;
+      background: linear-gradient(180deg, var(--panel) 0%, var(--panel-alt) 100%);
+      border-left: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      transform: translateX(100%);
+      transition: transform 0.26s ease;
+      z-index: 12;
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+    }
+
+    #rightPanel.open {
+      transform: translateX(0);
+    }
+
+    #panelHead {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    #panelTabs {
+      display: flex;
+      gap: 6px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--line);
+      flex-wrap: wrap;
+    }
+
+    #panelTabs button.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    #panelBody {
+      overflow: auto;
+      padding: 12px;
+      font-size: 13px;
+    }
+
+    .kv {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .tiny {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .table th, .table td {
+      border-bottom: 1px solid var(--line);
+      padding: 6px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .pill {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 11px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+    }
+
+    .pill.ok { border-color: #3f9e62; color: #1f7a3f; }
+    .pill.bad { border-color: #ce5948; color: #b23b2a; }
+    .pill.na { border-color: #8b8b8b; color: #666; }
+
+    .cards4 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--panel);
+      padding: 8px;
+    }
+
+    .card .card-title {
+      color: var(--muted);
+      font-size: 11px;
+      margin-bottom: 4px;
+    }
+
+    .lineage-stage {
+      fill: var(--panel);
+      stroke: var(--line);
+      stroke-width: 1.2px;
+      rx: 8px;
+      ry: 8px;
+    }
+
+    #helpModal {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.28);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 30;
+    }
+
+    #helpCard {
+      width: min(600px, 90vw);
+      max-height: 80vh;
+      overflow: auto;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      padding: 14px;
+    }
+
+    #compareLegend {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      z-index: 9;
+      display: none;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--panel);
+      padding: 8px;
+      font-size: 11px;
+      box-shadow: var(--shadow);
+    }
+
+    .node-label {
+      font-size: 11px;
+      text-anchor: middle;
+      pointer-events: none;
+      fill: var(--text);
+    }
+
+    .link-line {
+      stroke: #a4a4a4;
+      stroke-opacity: 0.34;
+    }
+
+    .link-model {
+      stroke-dasharray: 4 3;
+      stroke-opacity: 0.28;
+    }
+
+    .node-highlight circle {
+      stroke-width: 4px !important;
+      stroke: #f5b741 !important;
+    }
+
+    @media (max-width: 980px) {
+      #app {
+        grid-template-columns: 1fr;
+      }
+      #sidebar {
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: min(86vw, 290px);
+        z-index: 15;
+        transform: translateX(-100%);
+        transition: transform 0.22s ease;
+      }
+      #sidebar.open {
+        transform: translateX(0);
+      }
+      #rightPanel {
+        width: min(92vw, 380px);
+      }
+      #sidebarToggle {
+        display: inline-block !important;
+      }
+    }
+  </style>
+</head>
+<body data-theme="light">
+  <div id="app">
+    <aside id="sidebar"></aside>
+    <section id="main">
+      <div id="toolbar">
+        <button id="sidebarToggle" style="display:none;">Menu</button>
+        <button id="zoomInBtn">+</button>
+        <button id="zoomOutBtn">-</button>
+        <button id="fitBtn">Fit</button>
+        <button id="resetBtn">Reset layout</button>
+        <span class="spacer"></span>
+        <button id="themeBtn">Theme</button>
+        <button id="compareBtn">Compare snapshot</button>
+        <span class="spacer"></span>
+        <button id="helpBtn">Help</button>
+      </div>
+      <div id="graphWrap">
+        <svg id="graph"></svg>
+        <div id="banner"></div>
+        <div id="dropZone">Drop tenant snapshot JSON here or click to open</div>
+        <div id="compareLegend">
+          <div><strong>Diff legend</strong></div>
+          <div>+ New since reference</div>
+          <div>- Removed since reference</div>
+          <div>~ Changed since reference</div>
+        </div>
+      </div>
+      <div id="rightPanel">
+        <div id="panelHead"></div>
+        <div id="panelTabs"></div>
+        <div id="panelBody"></div>
+      </div>
+      <div id="helpModal">
+        <div id="helpCard">
+          <h3 style="margin-top:0;">Viewer help</h3>
+          <p class="tiny">Click workspace to open details. Double click workspace to expand/collapse semantic models. Click blank canvas to clear selection.</p>
+          <p class="tiny">Filters are applied live. Compare mode overlays + / - / ~ markers on graph nodes.</p>
+          <button id="closeHelpBtn">Close</button>
+        </div>
+      </div>
+    </section>
+  </div>
+  <div id="tooltip"></div>
+  <input type="file" id="filePicker" accept=".json,application/json" hidden>
+  <input type="file" id="comparePicker" accept=".json,application/json" hidden>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+  <script>
+    (function () {
+      const EXPECTED_SCHEMA_VERSION = "1.0";
+      const state = {
+        data: null,
+        capacitiesById: new Map(),
+        workspaceById: new Map(),
+        tierFilters: { fabric: true, premium: true, shared: true, embedded: true },
+        onlyFailures: false,
+        onlyNoLabels: false,
+        search: "",
+        expandedWorkspaceIds: new Set(),
+        selected: null,
+        auditView: null,
+        hoverTimer: null,
+        compare: { active: false, ref: null, ws: new Map(), model: new Map(), removed: [] },
+        panel: { mode: "none", workspaceId: null, modelRef: null, tab: "Overview", diffNodeId: null },
+        theme: "light"
+      };
+
+      const svg = d3.select("#graph");
+      const graphWrap = document.getElementById("graphWrap");
+      const sidebar = document.getElementById("sidebar");
+      const rightPanel = document.getElementById("rightPanel");
+      const panelHead = document.getElementById("panelHead");
+      const panelTabs = document.getElementById("panelTabs");
+      const panelBody = document.getElementById("panelBody");
+      const tooltip = document.getElementById("tooltip");
+      const banner = document.getElementById("banner");
+      const dropZone = document.getElementById("dropZone");
+      const compareLegend = document.getElementById("compareLegend");
+      const filePicker = document.getElementById("filePicker");
+      const comparePicker = document.getElementById("comparePicker");
+
+      let width = 1000;
+      let height = 600;
+      let zoomLayer = null;
+      let linkLayer = null;
+      let nodeLayer = null;
+      let simulation = null;
+      let zoomBehavior = null;
+      let graphNodes = [];
+      let graphLinks = [];
+
+      function initGraph() {
+        resize();
+        svg.selectAll("*").remove();
+        zoomLayer = svg.append("g");
+        zoomLayer.append("rect")
+          .attr("x", -5000)
+          .attr("y", -5000)
+          .attr("width", 10000)
+          .attr("height", 10000)
+          .attr("fill", "transparent")
+          .on("click", onBlankCanvasClick);
+        linkLayer = zoomLayer.append("g");
+        nodeLayer = zoomLayer.append("g");
+
+        zoomBehavior = d3.zoom().scaleExtent([0.2, 3]).on("zoom", (event) => {
+          zoomLayer.attr("transform", event.transform);
+        });
+        svg.call(zoomBehavior);
+      }
+
+      function resize() {
+        const rect = graphWrap.getBoundingClientRect();
+        width = Math.max(300, rect.width);
+        height = Math.max(250, rect.height);
+        svg.attr("width", width).attr("height", height);
+        if (simulation) {
+          simulation.force("center", d3.forceCenter(width / 2, height / 2));
+          simulation.alpha(0.35).restart();
+        }
+      }
+
+      function parseSnapshot(raw) {
+        if (!raw || typeof raw !== "object") throw new Error("Invalid JSON object");
+        if (!Array.isArray(raw.workspaces)) throw new Error("Missing workspaces[]");
+        raw.meta = raw.meta || {};
+        raw.capacities = Array.isArray(raw.capacities) ? raw.capacities : [];
+
+        state.capacitiesById = new Map(raw.capacities.map((c) => [c.id, c]));
+        state.workspaceById = new Map();
+
+        raw.workspaces.forEach((ws) => {
+          ws.members = Array.isArray(ws.members) ? ws.members : [];
+          ws.reports = Array.isArray(ws.reports) ? ws.reports : [];
+          ws.semanticModels = Array.isArray(ws.semanticModels) ? ws.semanticModels : [];
+          ws.dataflows = Array.isArray(ws.dataflows) ? ws.dataflows : [];
+          ws.fabricItems = Array.isArray(ws.fabricItems) ? ws.fabricItems : [];
+          ws.apps = Array.isArray(ws.apps) ? ws.apps : [];
+
+          ws.semanticModels.forEach((m) => {
+            m.datasources = Array.isArray(m.datasources) ? m.datasources : [];
+            m.refreshHealth = m.refreshHealth || {};
+            m.refreshHealth.schedule = m.refreshHealth.schedule || {
+              enabled: false,
+              days: [],
+              times: [],
+              localTimeZoneId: "UTC",
+              notifyOption: "NoNotification"
+            };
+            m.refreshHealth.refreshHistory = Array.isArray(m.refreshHealth.refreshHistory) ? m.refreshHealth.refreshHistory : [];
+          });
+
+          ws._stats = computeWorkspaceStats(ws);
+          state.workspaceById.set(ws.id, ws);
+        });
+        return raw;
+      }
+
+      function computeWorkspaceStats(ws) {
+        const models = ws.semanticModels;
+        const reports = ws.reports;
+        const failures = models.filter((m) => (m.refreshHealth || {}).lastRefreshStatus === "Failed").length;
+        const refreshable = models.filter((m) => m.isRefreshable).length;
+        const healthy = models.filter((m) => (m.refreshHealth || {}).lastRefreshStatus === "Completed").length;
+        const hasAdmin = ws.members.some((m) => m.role === "Admin");
+        const unlabeledCount = countUnlabeledItems(ws);
+        const orphanedModels = models.filter((m) => !reports.some((r) => r.datasetId && r.datasetId === m.id)).length;
+        const artifactCount = ws.reports.length + ws.semanticModels.length + ws.dataflows.length + ws.fabricItems.length;
+        return { failures, refreshable, healthy, hasAdmin, unlabeledCount, orphanedModels, artifactCount };
+      }
+
+      function countUnlabeledItems(ws) {
+        const items = []
+          .concat(ws.reports || [])
+          .concat(ws.semanticModels || [])
+          .concat(ws.dataflows || [])
+          .concat(ws.fabricItems || []);
+        if (!items.length) return 0;
+        return items.filter((x) => !x.sensitivityLabel).length;
+      }
+
+      function filteredWorkspaces() {
+        if (!state.data) return [];
+        return state.data.workspaces.filter((ws) => {
+          const tier = (ws.capacityTier || "shared").toLowerCase();
+          if (!state.tierFilters[tier]) return false;
+          if (state.onlyFailures && ws._stats.failures < 1) return false;
+          if (state.onlyNoLabels && ws._stats.unlabeledCount < 1) return false;
+          if (state.search) {
+            const name = (ws.name || "").toLowerCase();
+            if (!name.includes(state.search)) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderSidebar() {
+        if (!state.data) {
+          sidebar.innerHTML = "";
+          return;
+        }
+        const ws = filteredWorkspaces();
+        const stats = summarize(ws);
+        const meta = state.data.meta || {};
+        const exportDate = meta.exportedAt ? new Date(meta.exportedAt) : null;
+        const stale = exportDate && (Date.now() - exportDate.getTime()) > (7 * 24 * 60 * 60 * 1000);
+        const dateText = exportDate ? exportDate.toLocaleString() : "Unknown";
+        const audit = buildAuditFlags(ws);
+
+        sidebar.innerHTML = `
+          <div class="section">
+            <h1 class="headline">Fabric Tenant Explorer</h1>
+            <div class="subline">${escapeHtml(meta.tenantName || meta.tenantId || "Tenant")}</div>
+            <div class="badge ${stale ? "warn-badge" : ""}">${stale ? "Stale snapshot - " : ""}${escapeHtml(dateText)}</div>
+          </div>
+
+          <div class="section">
+            <h3>Summary stats</h3>
+            <div class="stats-grid">
+              <div class="metric"><div class="value">${stats.workspaces}</div><div class="label">Workspaces</div></div>
+              <div class="metric"><div class="value">${stats.models}</div><div class="label">Semantic models</div></div>
+              <div class="metric"><div class="value">${stats.reports}</div><div class="label">Reports</div></div>
+              <div class="metric"><div class="value">${stats.apps}</div><div class="label">Published apps</div></div>
+            </div>
+          </div>
+
+          <div class="section">
+            <h3>Tenant breakdown</h3>
+            <div class="bar">
+              ${segment(stats.fabric, stats.workspaces, "seg-fabric")}
+              ${segment(stats.premium, stats.workspaces, "seg-premium")}
+              ${segment(stats.embedded, stats.workspaces, "seg-embedded")}
+              ${segment(stats.shared, stats.workspaces, "seg-shared")}
+            </div>
+            <div class="legend-row">
+              <span>Fabric ${stats.fabric}</span>
+              <span>Premium ${stats.premium}</span>
+              <span>Shared ${stats.shared}</span>
+              <span>Embedded ${stats.embedded}</span>
+            </div>
+          </div>
+
+          <div class="section">
+            <h3>Filters</h3>
+            ${tierFilterHtml("fabric", "Fabric")}
+            ${tierFilterHtml("premium", "Premium")}
+            ${tierFilterHtml("shared", "Shared")}
+            ${tierFilterHtml("embedded", "Embedded")}
+            <label class="filter-row"><input id="filterFailures" type="checkbox" ${state.onlyFailures ? "checked" : ""}>Only refresh failures</label>
+            <label class="filter-row"><input id="filterNoLabels" type="checkbox" ${state.onlyNoLabels ? "checked" : ""}>Only missing sensitivity labels</label>
+            <div class="filter-row" style="display:block;">
+              <input id="searchBox" type="search" placeholder="Search workspace..." value="${escapeHtml(state.search)}">
+            </div>
+          </div>
+
+          <div class="section">
+            <h3>Audit flags</h3>
+            <div class="audit-list">
+              ${audit.map((a) => `<div class="audit-item" data-audit="${a.key}">${a.title}</div>`).join("")}
+            </div>
+          </div>
+
+          <div class="section">
+            <h3>Actions</h3>
+            <div class="action-row">
+              <a class="button-link" href="../README.md#quick-start" target="_blank">Re-run export</a>
+              <button id="csvBtn">Export filtered CSV</button>
+            </div>
+          </div>
+        `;
+        hookSidebarEvents();
+      }
+
+      function summarize(workspaces) {
+        const out = { workspaces: 0, models: 0, reports: 0, apps: 0, fabric: 0, premium: 0, shared: 0, embedded: 0 };
+        out.workspaces = workspaces.length;
+        workspaces.forEach((ws) => {
+          out.models += ws.semanticModels.length;
+          out.reports += ws.reports.length;
+          out.apps += ws.apps.length;
+          const tier = (ws.capacityTier || "shared").toLowerCase();
+          if (tier in out) out[tier] += 1;
+        });
+        return out;
+      }
+
+      function buildAuditFlags(workspaces) {
+        const noDedicated = workspaces.filter((ws) => !ws.isOnDedicatedCapacity);
+        const failedModels = [];
+        const unlabeled = [];
+        const orphaned = [];
+        const noAdmin = workspaces.filter((ws) => !ws._stats.hasAdmin);
+        workspaces.forEach((ws) => {
+          if (ws._stats.unlabeledCount > 0) unlabeled.push(ws);
+          ws.semanticModels.forEach((m) => {
+            const rh = m.refreshHealth || {};
+            if (rh.lastRefreshStatus === "Failed") failedModels.push({ workspace: ws, model: m });
+            const hasReport = ws.reports.some((r) => r.datasetId && r.datasetId === m.id);
+            if (!hasReport) orphaned.push({ workspace: ws, model: m });
+          });
+        });
+        return [
+          { key: "noDedicated", title: `${noDedicated.length} workspaces with no dedicated capacity` },
+          { key: "failedModels", title: `${failedModels.length} semantic models with last refresh failed` },
+          { key: "unlabeled", title: `${unlabeled.length} workspaces with missing sensitivity labels` },
+          { key: "orphaned", title: `${orphaned.length} orphaned models (no consuming reports)` },
+          { key: "noAdmin", title: `${noAdmin.length} workspaces with no admin member` }
+        ];
+      }
+
+      function tierFilterHtml(key, label) {
+        return `<label class="filter-row"><input type="checkbox" data-tier="${key}" ${state.tierFilters[key] ? "checked" : ""}>${label}</label>`;
+      }
+
+      function segment(value, total, className) {
+        const pct = total ? (value / total) * 100 : 0;
+        return `<div class="${className}" style="width:${pct}%"></div>`;
+      }
+
+      function hookSidebarEvents() {
+        sidebar.querySelectorAll("input[data-tier]").forEach((el) => {
+          el.addEventListener("change", () => {
+            state.tierFilters[el.dataset.tier] = el.checked;
+            refreshAll();
+          });
+        });
+        const fail = sidebar.querySelector("#filterFailures");
+        const labels = sidebar.querySelector("#filterNoLabels");
+        const search = sidebar.querySelector("#searchBox");
+        if (fail) fail.addEventListener("change", () => { state.onlyFailures = fail.checked; refreshAll(); });
+        if (labels) labels.addEventListener("change", () => { state.onlyNoLabels = labels.checked; refreshAll(); });
+        if (search) search.addEventListener("input", () => { state.search = search.value.trim().toLowerCase(); refreshAll(); });
+
+        sidebar.querySelectorAll(".audit-item").forEach((el) => {
+          el.addEventListener("click", () => openAuditView(el.dataset.audit));
+        });
+
+        const csvBtn = sidebar.querySelector("#csvBtn");
+        if (csvBtn) csvBtn.addEventListener("click", exportFilteredCsv);
+      }
+
+      function buildGraphData() {
+        const workspaces = filteredWorkspaces();
+        const nodes = [];
+        const links = [];
+        const rootId = "tenant-root";
+        nodes.push({ id: rootId, type: "tenant", label: state.data.meta.tenantName || state.data.meta.tenantId || "Tenant", radius: 30 });
+        const artifactCounts = workspaces.map((w) => Math.max(1, w._stats.artifactCount));
+        const minA = d3.min(artifactCounts) || 1;
+        const maxA = d3.max(artifactCounts) || 1;
+        const sizeScale = d3.scaleSqrt().domain([minA, maxA]).range([14, 36]);
+
+        workspaces.forEach((ws) => {
+          const wsNodeId = `ws:${ws.id}`;
+          nodes.push({
+            id: wsNodeId,
+            type: "workspace",
+            label: ws.name,
+            workspaceId: ws.id,
+            radius: sizeScale(Math.max(1, ws._stats.artifactCount)),
+            failed: ws._stats.failures > 0
+          });
+          links.push({ source: rootId, target: wsNodeId, type: "root" });
+
+          if (state.expandedWorkspaceIds.has(ws.id)) {
+            ws.semanticModels.forEach((m) => {
+              const modelNodeId = `model:${ws.id}:${m.id}`;
+              nodes.push({
+                id: modelNodeId,
+                type: "model",
+                label: m.name,
+                workspaceId: ws.id,
+                modelId: m.id,
+                radius: 9
+              });
+              links.push({ source: wsNodeId, target: modelNodeId, type: "model" });
+            });
+          }
+        });
+        return { nodes, links };
+      }
+
+      function colorForWorkspaceTier(tier) {
+        const t = (tier || "shared").toLowerCase();
+        if (t === "fabric") return { fill: "#1D9E75", stroke: "#0F6E56" };
+        if (t === "premium") return { fill: "#7F77DD", stroke: "#534AB7" };
+        if (t === "embedded") return { fill: "#EF9F27", stroke: "#BA7517" };
+        return { fill: "#888780", stroke: "#5F5E5A" };
+      }
+
+      function modelVisual(model) {
+        if (!model) return { fill: "#bbbbbb", stroke: "#7b7b7b" };
+        if (!model.isRefreshable) return { fill: "#d5d5d5", stroke: "#8f8f8f" };
+        const rh = model.refreshHealth || {};
+        if (rh.source === "unavailable") return { fill: "#b9b9b9", stroke: "#7f7f7f" };
+        if (rh.lastRefreshStatus === "Failed") return { fill: "#d9534f", stroke: "#9d2f2c" };
+        if (rh.lastRefreshStatus === "Completed") return { fill: "#3ca567", stroke: "#236a41" };
+        return { fill: "#a0a0a0", stroke: "#6f6f6f" };
+      }
+
+      function renderGraph() {
+        const built = buildGraphData();
+        graphNodes = built.nodes;
+        graphLinks = built.links;
+
+        if (simulation) simulation.stop();
+        simulation = d3.forceSimulation(graphNodes)
+          .force("link", d3.forceLink(graphLinks).id((d) => d.id).distance((d) => d.type === "model" ? 66 : 120).strength(0.68))
+          .force("charge", d3.forceManyBody().strength((d) => d.type === "tenant" ? -900 : d.type === "workspace" ? -300 : -95))
+          .force("collide", d3.forceCollide().radius((d) => d.radius + 8))
+          .force("center", d3.forceCenter(width / 2, height / 2))
+          .alpha(0.86);
+
+        const links = linkLayer.selectAll("line").data(graphLinks, (d) => `${d.source.id || d.source}->${d.target.id || d.target}`);
+        links.exit().remove();
+        const linksEnter = links.enter().append("line")
+          .attr("class", (d) => `link-line ${d.type === "model" ? "link-model" : ""}`)
+          .attr("stroke-width", (d) => d.type === "model" ? 1.1 : 1.3);
+        const linksMerge = linksEnter.merge(links);
+
+        const nodes = nodeLayer.selectAll("g.node").data(graphNodes, (d) => d.id);
+        nodes.exit().remove();
+
+        const enter = nodes.enter().append("g")
+          .attr("class", "node")
+          .style("cursor", (d) => d.type === "tenant" ? "default" : "pointer")
+          .on("mouseover", onNodeMouseOver)
+          .on("mousemove", onNodeMouseMove)
+          .on("mouseout", onNodeMouseOut)
+          .on("click", onNodeClick)
+          .on("dblclick", onNodeDoubleClick);
+
+        enter.append("circle");
+        enter.append("text").attr("class", "node-label").attr("dy", (d) => d.type === "model" ? 19 : d.radius + 14);
+        enter.append("text").attr("class", "diff-badge").attr("font-size", 13).attr("font-weight", 700).attr("text-anchor", "start");
+
+        const all = enter.merge(nodes);
+        all.attr("class", (d) => `node ${isAuditHighlighted(d) ? "node-highlight" : ""}`);
+        all.select("circle")
+          .attr("r", (d) => d.radius)
+          .attr("fill", (d) => {
+            if (d.type === "tenant") return "#3d4a55";
+            if (d.type === "workspace") return colorForWorkspaceTier(getWorkspace(d.workspaceId).capacityTier).fill;
+            return modelVisual(getModelByNode(d)).fill;
+          })
+          .attr("stroke", (d) => {
+            if (d.type === "tenant") return "#202e37";
+            if (d.type === "workspace") return d.failed ? "#b3222f" : colorForWorkspaceTier(getWorkspace(d.workspaceId).capacityTier).stroke;
+            return modelVisual(getModelByNode(d)).stroke;
+          })
+          .attr("stroke-width", (d) => d.type === "workspace" && d.failed ? 2.8 : 2);
+
+        all.select(".node-label").text((d) => truncate(d.label || "", d.type === "model" ? 12 : 14));
+        all.select(".diff-badge")
+          .attr("dx", (d) => d.radius * 0.7)
+          .attr("dy", (d) => -d.radius * 0.7)
+          .attr("fill", (d) => diffBadgeColor(d.id))
+          .text((d) => diffBadgeText(d.id));
+
+        simulation.on("tick", () => {
+          linksMerge
+            .attr("x1", (d) => d.source.x)
+            .attr("y1", (d) => d.source.y)
+            .attr("x2", (d) => d.target.x)
+            .attr("y2", (d) => d.target.y);
+
+          all.attr("transform", (d) => `translate(${d.x},${d.y})`);
+        });
+      }
+
+      function diffBadgeText(nodeId) {
+        if (!state.compare.active) return "";
+        const d = nodeDiff(nodeId);
+        if (!d) return "";
+        if (d.status === "added") return "+";
+        if (d.status === "removed") return "-";
+        if (d.status === "changed") return "~";
+        return "";
+      }
+
+      function diffBadgeColor(nodeId) {
+        const d = nodeDiff(nodeId);
+        if (!d) return "transparent";
+        if (d.status === "added") return "#2f9c43";
+        if (d.status === "removed") return "#be3e35";
+        if (d.status === "changed") return "#c78b1f";
+        return "transparent";
+      }
+
+      function nodeDiff(nodeId) {
+        if (nodeId.startsWith("ws:")) return state.compare.ws.get(nodeId.slice(3));
+        if (nodeId.startsWith("model:")) return state.compare.model.get(nodeId);
+        return null;
+      }
+
+      function isAuditHighlighted(node) {
+        if (!state.auditView) return false;
+        const ids = state.auditView.ids || new Set();
+        if (node.type === "workspace") return ids.has(node.workspaceId);
+        if (node.type === "model") return ids.has(`${node.workspaceId}:${node.modelId}`);
+        return false;
+      }
+
+      function onNodeMouseOver(event, node) {
+        clearTimeout(state.hoverTimer);
+        state.hoverTimer = setTimeout(() => {
+          tooltip.style.display = "block";
+          tooltip.innerHTML = nodeTooltipHtml(node);
+          onNodeMouseMove(event);
+        }, 200);
+      }
+
+      function onNodeMouseMove(event) {
+        tooltip.style.left = `${event.clientX + 14}px`;
+        tooltip.style.top = `${event.clientY + 12}px`;
+      }
+
+      function onNodeMouseOut() {
+        clearTimeout(state.hoverTimer);
+        tooltip.style.display = "none";
+      }
+
+      function nodeTooltipHtml(node) {
+        if (node.type === "tenant") return "<strong>Tenant</strong>";
+        if (node.type === "workspace") {
+          const ws = getWorkspace(node.workspaceId);
+          const cap = state.capacitiesById.get(ws.capacityId);
+          const capLine = cap ? `${cap.displayName} (${cap.sku})` : "Shared capacity";
+          const healthy = ws._stats.healthy;
+          const total = ws.semanticModels.length;
+          const desc = ws.description ? truncate(ws.description, 60) : "";
+          return `
+            <div><strong>${escapeHtml(ws.name || "")}</strong></div>
+            <div>Capacity: ${escapeHtml(capLine)}</div>
+            <div>Region: ${escapeHtml((cap && cap.region) || "-")}</div>
+            <div>Tier: ${escapeHtml(ws.capacityTier || "shared")}</div>
+            <div>Members: ${ws.members.length}</div>
+            <div>Reports: ${ws.reports.length} | Semantic models: ${ws.semanticModels.length}</div>
+            <div>Dataflows: ${ws.dataflows.length} | Fabric items: ${ws.fabricItems.length}</div>
+            <div>Last refresh: ${healthy}/${total} models healthy</div>
+            ${desc ? `<div>${escapeHtml(desc)}</div>` : ""}
+          `;
+        }
+        const ws = getWorkspace(node.workspaceId);
+        const model = ws.semanticModels.find((m) => m.id === node.modelId);
+        const rh = model ? (model.refreshHealth || {}) : {};
+        const dsTypes = model ? unique((model.datasources || []).map((d) => d.datasourceType || "Unknown")) : [];
+        return `
+          <div><strong>${escapeHtml(model ? model.name : "")}</strong></div>
+          <div>Storage mode: ${escapeHtml(model ? model.targetStorageMode || "-" : "-")}</div>
+          <div>Last refresh: ${fmtDate(rh.lastRefreshStart)} | ${escapeHtml(rh.lastRefreshStatus || "N/A")}</div>
+          <div>Data sources: ${escapeHtml(dsTypes.join(", ") || "-")}</div>
+          <div>Configured by: ${escapeHtml(model ? model.configuredBy || "-" : "-")}</div>
+        `;
+      }
+
+      function onNodeClick(event, node) {
+        event.stopPropagation();
+        if (node.type === "tenant") return;
+        if (state.compare.active && nodeDiff(node.id)) {
+          state.panel.mode = "diff";
+          state.panel.diffNodeId = node.id;
+          openPanel();
+          renderPanel();
+          return;
+        }
+        if (node.type === "workspace") {
+          state.panel.mode = "workspace";
+          state.panel.workspaceId = node.workspaceId;
+          state.panel.tab = "Overview";
+          openPanel();
+          renderPanel();
+          return;
+        }
+        if (node.type === "model") {
+          state.panel.mode = "model";
+          state.panel.workspaceId = node.workspaceId;
+          state.panel.modelRef = { workspaceId: node.workspaceId, modelId: node.modelId };
+          openPanel();
+          renderPanel();
+        }
+      }
+
+      function onNodeDoubleClick(event, node) {
+        event.stopPropagation();
+        if (node.type !== "workspace") return;
+        if (state.expandedWorkspaceIds.has(node.workspaceId)) state.expandedWorkspaceIds.delete(node.workspaceId);
+        else state.expandedWorkspaceIds.add(node.workspaceId);
+        renderGraph();
+      }
+
+      function onBlankCanvasClick() {
+        state.expandedWorkspaceIds.clear();
+        state.auditView = null;
+        closePanel();
+        renderGraph();
+      }
+
+      function getWorkspace(id) {
+        return state.workspaceById.get(id);
+      }
+
+      function getModelByNode(node) {
+        if (!node || node.type !== "model") return null;
+        const ws = getWorkspace(node.workspaceId);
+        if (!ws) return null;
+        return ws.semanticModels.find((m) => m.id === node.modelId) || null;
+      }
+
+      function openPanel() {
+        rightPanel.classList.add("open");
+      }
+
+      function closePanel() {
+        rightPanel.classList.remove("open");
+        state.panel.mode = "none";
+      }
+
+      function renderPanel() {
+        if (state.panel.mode === "workspace") return renderWorkspacePanel();
+        if (state.panel.mode === "model") return renderModelPanel();
+        if (state.panel.mode === "audit") return renderAuditPanel();
+        if (state.panel.mode === "diff") return renderDiffPanel();
+        panelHead.innerHTML = "";
+        panelTabs.innerHTML = "";
+        panelBody.innerHTML = "";
+      }
+
+      function renderWorkspacePanel() {
+        const ws = getWorkspace(state.panel.workspaceId);
+        if (!ws) return;
+        panelHead.innerHTML = `<h3 style="margin:0;">${escapeHtml(ws.name)}</h3><div class="tiny">${escapeHtml(ws.description || "")}</div>`;
+        const tabs = ["Overview", "Members", "Objects", "Apps", "Lineage"];
+        panelTabs.innerHTML = tabs.map((t) => `<button data-tab="${t}" class="${state.panel.tab === t ? "active" : ""}">${t}</button>`).join("");
+        panelTabs.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { state.panel.tab = b.dataset.tab; renderWorkspacePanel(); }));
+        if (state.panel.tab === "Overview") panelBody.innerHTML = workspaceOverviewHtml(ws);
+        if (state.panel.tab === "Members") panelBody.innerHTML = workspaceMembersHtml(ws);
+        if (state.panel.tab === "Objects") panelBody.innerHTML = workspaceObjectsHtml(ws);
+        if (state.panel.tab === "Apps") panelBody.innerHTML = workspaceAppsHtml(ws);
+        if (state.panel.tab === "Lineage") panelBody.innerHTML = workspaceLineageHtml(ws);
+        hookWorkspacePanelEvents(ws);
+      }
+
+      function workspaceOverviewHtml(ws) {
+        const cap = state.capacitiesById.get(ws.capacityId);
+        const roleCount = groupCount(ws.members.map((m) => m.role || "Viewer"));
+        const stats = ws._stats;
+        const ok = stats.healthy;
+        const total = ws.semanticModels.length;
+        const pct = total ? Math.round((ok / total) * 100) : 0;
+        return `
+          <div class="kv"><div class="tiny">State</div><div><span class="pill">${escapeHtml(ws.state || "Active")}</span></div></div>
+          <div class="kv"><div class="tiny">Capacity</div><div>${escapeHtml(cap ? `${cap.displayName} (${cap.sku})` : "Shared capacity")}</div></div>
+          <div class="kv"><div class="tiny">Tier</div><div><span class="pill">${escapeHtml(ws.capacityTier || "shared")}</span></div></div>
+          <div class="cards4">
+            <div class="card"><div class="card-title">Reports</div><div><strong>${ws.reports.length}</strong></div></div>
+            <div class="card"><div class="card-title">Models</div><div><strong>${ws.semanticModels.length}</strong></div></div>
+            <div class="card"><div class="card-title">Dataflows</div><div><strong>${ws.dataflows.length}</strong></div></div>
+            <div class="card"><div class="card-title">Fabric items</div><div><strong>${ws.fabricItems.length}</strong></div></div>
+          </div>
+          <div style="margin:8px 0;">Refresh health: <strong>${ok}/${total}</strong> models OK (${pct}%)</div>
+          <div style="margin:8px 0;">Sensitivity gaps: <strong>${stats.unlabeledCount}</strong> unlabeled items</div>
+          <div style="margin:8px 0;">Orphaned models: <strong>${stats.orphanedModels}</strong></div>
+          <div style="margin:8px 0;">Members: ${ws.members.length} (${Object.entries(roleCount).map(([k, v]) => `${k} ${v}`).join(" / ")})</div>
+        `;
+      }
+
+      function workspaceMembersHtml(ws) {
+        const rows = [...ws.members].sort((a, b) => roleRank(a.role) - roleRank(b.role));
+        const tr = rows.map((m) => `
+          <tr>
+            <td>${escapeHtml(m.displayName || m.identifier || "-")}</td>
+            <td>${escapeHtml(m.principalType || "User")}</td>
+            <td>${roleBadge(m.role || "Viewer")}</td>
+          </tr>
+        `).join("");
+        return `<table class="table"><thead><tr><th>Name</th><th>Type</th><th>Role</th></tr></thead><tbody>${tr || "<tr><td colspan='3'>No members</td></tr>"}</tbody></table>`;
+      }
+
+      function workspaceObjectsHtml(ws) {
+        const reportRows = ws.reports.map((r) => {
+          const linked = ws.semanticModels.find((m) => m.id === r.datasetId);
+          return `<tr><td>${escapeHtml(r.name || "-")}</td><td>${escapeHtml(r.reportType || "-")}</td><td>${escapeHtml(linked ? linked.name : "-")}</td></tr>`;
+        }).join("");
+        const modelRows = ws.semanticModels.map((m) => `
+          <tr>
+            <td>${escapeHtml(m.name || "-")}</td>
+            <td>${escapeHtml(m.targetStorageMode || "-")}</td>
+            <td>${statusPill(m.refreshHealth && m.refreshHealth.lastRefreshStatus)}</td>
+            <td><button data-view-model="${escapeHtmlAttr(m.id)}">View health</button></td>
+          </tr>
+        `).join("");
+        const dfRows = ws.dataflows.map((d) => `<tr><td>${escapeHtml(d.name || "-")}</td><td>${fmtDate(d.modifiedDateTime)}</td></tr>`).join("");
+        const fabricByType = groupCount(ws.fabricItems.map((i) => i.type || "Other"));
+        const fabricNotice = ws.fabricEnabled ? "" : `<div class="tiny">This workspace is on ${escapeHtml(ws.capacityTier)} capacity. Fabric items are not available.</div>`;
+        return `
+          <h4>Reports (${ws.reports.length})</h4>
+          <table class="table"><thead><tr><th>Name</th><th>Type</th><th>Linked model</th></tr></thead><tbody>${reportRows || "<tr><td colspan='3'>No reports</td></tr>"}</tbody></table>
+          <h4>Semantic Models (${ws.semanticModels.length})</h4>
+          <table class="table"><thead><tr><th>Name</th><th>Storage</th><th>Last status</th><th></th></tr></thead><tbody>${modelRows || "<tr><td colspan='4'>No models</td></tr>"}</tbody></table>
+          <h4>Dataflows (${ws.dataflows.length})</h4>
+          <table class="table"><thead><tr><th>Name</th><th>Modified</th></tr></thead><tbody>${dfRows || "<tr><td colspan='2'>No dataflows</td></tr>"}</tbody></table>
+          <h4>Fabric objects (${ws.fabricItems.length})</h4>
+          ${fabricNotice}
+          ${Object.keys(fabricByType).length ? `<div>${Object.entries(fabricByType).map(([k, v]) => `${escapeHtml(k)} (${v})`).join(" | ")}</div>` : "<div class='tiny'>No Fabric items</div>"}
+        `;
+      }
+
+      function workspaceAppsHtml(ws) {
+        if (!ws.apps.length) return "<div>No apps published from this workspace</div>";
+        return ws.apps.map((app) => `
+          <div class="card" style="margin-bottom:8px;">
+            <div><strong>${escapeHtml(app.name || "-")}</strong></div>
+            <div class="tiny">Published by ${escapeHtml(app.publishedBy || "-")} on ${fmtDate(app.lastUpdate)}</div>
+            <div>Audience: ${app.users.length} users/groups</div>
+            ${app.users.length ? `<div class="tiny">${app.users.map((u) => `${escapeHtml(u.displayName || u.identifier)} (${escapeHtml(u.principalType || "User")})`).join(", ")}</div>` : "<div class='tiny'>No users listed</div>"}
+            ${Array.isArray(app.includedReportIds) && app.includedReportIds.length ? `<div class="tiny">Included reports: ${app.includedReportIds.map((id) => {
+              const r = ws.reports.find((x) => x.id === id);
+              return escapeHtml((r && r.name) || id);
+            }).join(", ")}</div>` : ""}
+          </div>
+        `).join("");
+      }
+
+      function workspaceLineageHtml(ws) {
+        const hasScanner = state.data.meta.scannerEnriched;
+        const notice = hasScanner ? "" : `<div class="tiny" style="color:var(--warn);margin-bottom:8px;">⚠ Scanner API not enabled — upstream dataflow links unavailable. See README.</div>`;
+
+        const dfById = {};
+        (ws.dataflows || []).forEach((d) => { if (d.objectId) dfById[d.objectId] = d; });
+
+        const reportsByModelId = {};
+        (ws.reports || []).forEach((r) => {
+          if (r.datasetId) {
+            if (!reportsByModelId[r.datasetId]) reportsByModelId[r.datasetId] = [];
+            reportsByModelId[r.datasetId].push(r);
+          }
+        });
+
+        const appsByReportId = {};
+        (ws.apps || []).forEach((app) => {
+          (app.includedReportIds || []).forEach((rId) => {
+            if (!appsByReportId[rId]) appsByReportId[rId] = [];
+            appsByReportId[rId].push(app);
+          });
+        });
+
+        const chains = ws.semanticModels.map((m) => {
+          const sources = unique((m.datasources || []).map((d) => d.datasourceType || "Source"));
+          const upflows = hasScanner
+            ? (m.upstreamDataflows || []).map((id) => (dfById[id] ? dfById[id].name : null)).filter(Boolean)
+            : [];
+          const reports = reportsByModelId[m.id] || [];
+          const apps = unique(reports.flatMap((r) => (appsByReportId[r.id] || []).map((a) => a.name)));
+          return { modelName: m.name, sources, upflows, reportNames: reports.map((r) => r.name), apps };
+        });
+
+        if (!chains.length) return `${notice}<div class="tiny">No semantic models in this workspace.</div>`;
+
+        const rows = chains.map((c) => {
+          const parts = [];
+          if (c.sources.length) parts.push(`<span class="tiny" style="color:var(--muted);">${c.sources.map(escapeHtml).join(", ")}</span>`);
+          if (c.upflows.length) parts.push(` ⟶ <span class="tiny">${c.upflows.map(escapeHtml).join(", ")}</span>`);
+          else if (hasScanner && c.sources.length) parts.push(`<span class="tiny" style="color:var(--muted);"> (direct)</span>`);
+          parts.push(` ⟶ <strong>${escapeHtml(c.modelName)}</strong>`);
+          if (c.reportNames.length) parts.push(` ⟶ <span class="tiny">${c.reportNames.map(escapeHtml).join(", ")}</span>`);
+          if (c.apps.length) parts.push(` ⟶ <span class="tiny">[App] ${c.apps.map(escapeHtml).join(", ")}</span>`);
+          return `<div style="padding:6px 0;border-bottom:1px solid var(--line);font-size:12px;">${parts.join("")}</div>`;
+        });
+
+        return `${notice}${rows.join("")}`;
+      }
+
+      function hookWorkspacePanelEvents(ws) {
+        panelBody.querySelectorAll("button[data-view-model]").forEach((b) => {
+          b.addEventListener("click", () => {
+            const modelId = b.dataset.viewModel;
+            state.panel.mode = "model";
+            state.panel.workspaceId = ws.id;
+            state.panel.modelRef = { workspaceId: ws.id, modelId };
+            renderPanel();
+          });
+        });
+      }
+
+      function renderModelPanel() {
+        const ws = getWorkspace(state.panel.workspaceId);
+        if (!ws) return;
+        const model = ws.semanticModels.find((m) => m.id === state.panel.modelRef.modelId);
+        if (!model) return;
+        const rh = model.refreshHealth || {};
+        panelHead.innerHTML = `
+          <button id="backToWsBtn">Back</button>
+          <h3 style="margin:8px 0 0 0;">${escapeHtml(model.name || "-")}</h3>
+          <div class="tiny">${escapeHtml(model.targetStorageMode || "-")} | ${escapeHtml(model.endorsement || "None")} | ${escapeHtml(model.configuredBy || "-")}</div>
+        `;
+        panelTabs.innerHTML = "";
+        panelBody.innerHTML = modelRefreshHtml(model, rh);
+        const back = document.getElementById("backToWsBtn");
+        if (back) {
+          back.addEventListener("click", () => {
+            state.panel.mode = "workspace";
+            state.panel.workspaceId = ws.id;
+            state.panel.tab = "Overview";
+            renderPanel();
+          });
+        }
+        panelBody.querySelectorAll(".history-toggle").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const target = panelBody.querySelector(`#${btn.dataset.target}`);
+            if (target) target.style.display = target.style.display === "none" ? "block" : "none";
+          });
+        });
+      }
+
+      function modelRefreshHtml(model, rh) {
+        const hist = (rh.refreshHistory || []).slice(0, 10);
+        const successRate = rh.refreshCount ? `${Math.max(0, rh.refreshCount - rh.refreshFailures)}/${rh.refreshCount}` : "-";
+        const lastDur = durationText(rh.lastRefreshStart, rh.lastRefreshEnd);
+        const sched = rh.schedule || {};
+        const schedText = sched.enabled ? `${(sched.days || []).join("/")} ${(sched.times || []).join(", ")} ${sched.localTimeZoneId || ""}` : "Not scheduled";
+        const sourceNotice = refreshSourceNotice(rh.source);
+        const ds = (model.datasources || []).map((d) => datasourceLine(d)).join("") || "<div class='tiny'>No data sources</div>";
+        const rows = hist.map((h, i) => {
+          const id = `err-${i}`;
+          const err = parseServiceException(h.serviceExceptionJson);
+          const errText = err ? mapErrorCode(err.errorCode || "") + (err.message ? ` | ${err.message}` : "") : "";
+          return `
+            <tr>
+              <td>${i + 1}</td>
+              <td>${fmtDate(h.started)}</td>
+              <td>${secondsToText(h.durationSeconds)}</td>
+              <td>${escapeHtml(h.type || "-")}</td>
+              <td>${statusPill(h.status)}</td>
+            </tr>
+            ${errText ? `<tr><td colspan="5"><button class="history-toggle" data-target="${id}">Show error</button><div id="${id}" style="display:none;" class="tiny">${escapeHtml(errText)}</div></td></tr>` : ""}
+          `;
+        }).join("");
+        return `
+          <div class="cards4">
+            <div class="card"><div class="card-title">Last status</div><div>${statusPill(rh.lastRefreshStatus)}</div></div>
+            <div class="card"><div class="card-title">Last duration</div><div><strong>${escapeHtml(lastDur)}</strong></div></div>
+            <div class="card"><div class="card-title">Success rate</div><div><strong>${escapeHtml(successRate)}</strong></div></div>
+            <div class="card"><div class="card-title">Schedule</div><div><strong>${escapeHtml(schedText || "Unknown")}</strong></div></div>
+          </div>
+          <h4>Data source</h4>
+          ${ds}
+          <h4>Refresh source</h4>
+          <div class="tiny">${sourceNotice}</div>
+          <h4>Refresh history (max 10)</h4>
+          <table class="table"><thead><tr><th>#</th><th>Started</th><th>Duration</th><th>Type</th><th>Status</th></tr></thead><tbody>${rows || "<tr><td colspan='5'>No history</td></tr>"}</tbody></table>
+        `;
+      }
+
+      function datasourceLine(d) {
+        const conn = d.connectionDetails || {};
+        const connText = conn.server ? `${conn.server}${conn.database ? " / " + conn.database : ""}` : (conn.url || conn.path || conn.oneLakePath || "-");
+        const gwHtml = d.gatewayType === "Personal"
+          ? `<span class="pill" style="border-color:#f1b44f;color:#8a5200;background:#fff1d8;">⚠ Personal Gateway</span>`
+          : `<span class="tiny">${escapeHtml(d.gatewayId ? "Enterprise Gateway" : "Cloud connection")}</span>`;
+        return `<div class="card" style="margin-bottom:6px;"><div><strong>${escapeHtml(d.datasourceType || "-")}</strong></div><div class="tiny">Connection: ${escapeHtml(connText)}</div><div class="tiny">Gateway: ${gwHtml}</div></div>`;
+      }
+
+      function refreshSourceNotice(source) {
+        if (source === "refreshables_api") return "Data from Refreshables API (dedicated capacity).";
+        if (source === "group_endpoint") return "Data from workspace endpoint (limited history).";
+        return "Refresh history unavailable. This model is likely on shared capacity.";
+      }
+
+      function openAuditView(key) {
+        const ws = filteredWorkspaces();
+        const audit = { key, title: "", description: "", items: [], ids: new Set() };
+        if (key === "noDedicated") {
+          audit.title = "Workspaces with no dedicated capacity";
+          audit.description = "Shared-capacity workspaces cannot use the Refreshables API and have no capacity-level SLA. Assign dedicated capacity or document the business reason.";
+          ws.filter((w) => !w.isOnDedicatedCapacity).forEach((w) => {
+            audit.items.push({ type: "workspace", workspaceId: w.id, name: w.name, detail: "Shared capacity" });
+            audit.ids.add(w.id);
+          });
+        }
+        if (key === "failedModels") {
+          audit.title = "Models with failed last refresh";
+          audit.description = "Consumers of these models may be reporting on stale data. Investigate gateway connectivity, source availability, or data source credentials.";
+          ws.forEach((w) => w.semanticModels.forEach((m) => {
+            if ((m.refreshHealth || {}).lastRefreshStatus === "Failed") {
+              audit.items.push({ type: "model", workspaceId: w.id, modelId: m.id, name: m.name, detail: w.name });
+              audit.ids.add(`${w.id}:${m.id}`);
+            }
+          }));
+        }
+        if (key === "unlabeled") {
+          audit.title = "Workspaces with missing sensitivity labels";
+          audit.description = "Items without a sensitivity label bypass DLP policies and cannot be governed by information protection rules. Assign labels via the sensitivity toolbar.";
+          ws.filter((w) => w._stats.unlabeledCount > 0).forEach((w) => {
+            audit.items.push({ type: "workspace", workspaceId: w.id, name: w.name, detail: `${w._stats.unlabeledCount} unlabeled item(s)` });
+            audit.ids.add(w.id);
+          });
+        }
+        if (key === "orphaned") {
+          audit.title = "Orphaned models without consuming reports";
+          audit.description = "These models consume capacity memory and refresh slots but are not used by any report in this workspace. Archive or delete if no longer needed.";
+          ws.forEach((w) => w.semanticModels.forEach((m) => {
+            if (!w.reports.some((r) => r.datasetId && r.datasetId === m.id)) {
+              audit.items.push({ type: "model", workspaceId: w.id, modelId: m.id, name: m.name, detail: w.name });
+              audit.ids.add(`${w.id}:${m.id}`);
+            }
+          }));
+        }
+        if (key === "noAdmin") {
+          audit.title = "Workspaces with no admin member";
+          audit.description = "Every workspace needs at least one Admin for governance. Workspaces without an admin cannot be managed if the owner leaves the organisation.";
+          ws.filter((w) => !w._stats.hasAdmin).forEach((w) => {
+            audit.items.push({ type: "workspace", workspaceId: w.id, name: w.name, detail: "No Admin role present" });
+            audit.ids.add(w.id);
+          });
+        }
+        state.auditView = audit;
+        state.panel.mode = "audit";
+        openPanel();
+        renderPanel();
+        renderGraph();
+      }
+
+      function renderAuditPanel() {
+        const a = state.auditView;
+        if (!a) return;
+        panelHead.innerHTML = `<h3 style="margin:0;">${escapeHtml(a.title)}</h3>${a.description ? `<div class="tiny" style="margin-top:6px;">${escapeHtml(a.description)}</div>` : ""}<div class="tiny" style="margin-top:4px;color:var(--muted);">Click an item to focus on the graph.</div>`;
+        panelTabs.innerHTML = "";
+        panelBody.innerHTML = a.items.length ? a.items.map((item, i) => `
+          <div class="audit-item" data-aidx="${i}">
+            <strong>${escapeHtml(item.name)}</strong>
+            <div class="tiny">${escapeHtml(item.detail || "")}</div>
+          </div>
+        `).join("") : "<div>No matches for current filters.</div>";
+        panelBody.querySelectorAll(".audit-item").forEach((el) => {
+          el.addEventListener("click", () => {
+            const item = a.items[Number(el.dataset.aidx)];
+            if (item.type === "workspace") {
+              focusNode(`ws:${item.workspaceId}`);
+              state.panel.mode = "workspace";
+              state.panel.workspaceId = item.workspaceId;
+              state.panel.tab = "Overview";
+              renderPanel();
+            } else {
+              state.expandedWorkspaceIds.add(item.workspaceId);
+              renderGraph();
+              focusNode(`model:${item.workspaceId}:${item.modelId}`);
+              state.panel.mode = "model";
+              state.panel.workspaceId = item.workspaceId;
+              state.panel.modelRef = { workspaceId: item.workspaceId, modelId: item.modelId };
+              renderPanel();
+            }
+          });
+        });
+      }
+
+      function renderDiffPanel() {
+        const d = nodeDiff(state.panel.diffNodeId);
+        if (!d) return;
+        panelHead.innerHTML = `<h3 style="margin:0;">Snapshot diff</h3><div class="tiny">Compared against selected reference snapshot.</div>`;
+        panelTabs.innerHTML = "";
+        let html = `<div class="card"><div><strong>Status:</strong> ${escapeHtml(d.status)}</div></div>`;
+        if (d.before || d.after) {
+          html += `<h4>Before</h4><pre style="white-space:pre-wrap;font-size:11px;">${escapeHtml(JSON.stringify(d.before || {}, null, 2))}</pre>`;
+          html += `<h4>After</h4><pre style="white-space:pre-wrap;font-size:11px;">${escapeHtml(JSON.stringify(d.after || {}, null, 2))}</pre>`;
+        }
+        if (state.compare.removed.length) {
+          html += `<h4>Removed items</h4><div class="tiny">${state.compare.removed.map((x) => escapeHtml(x)).join("<br>")}</div>`;
+        }
+        panelBody.innerHTML = html;
+      }
+
+      function focusNode(nodeId) {
+        const node = graphNodes.find((n) => n.id === nodeId);
+        if (!node) return;
+        const transform = d3.zoomTransform(svg.node());
+        const scale = transform.k;
+        const tx = width / 2 - node.x * scale;
+        const ty = height / 2 - node.y * scale;
+        svg.transition().duration(420).call(zoomBehavior.transform, d3.zoomIdentity.translate(tx, ty).scale(scale));
+      }
+
+      function refreshAll() {
+        if (!state.data) return;
+        state.data.workspaces.forEach((ws) => {
+          ws._stats = computeWorkspaceStats(ws);
+        });
+        renderSidebar();
+        renderBanners();
+        renderGraph();
+        renderPanel();
+      }
+
+      function renderBanners() {
+        const messages = [];
+        if (!state.data) return;
+        const schema = state.data.meta.schemaVersion || "unknown";
+        if (schema !== EXPECTED_SCHEMA_VERSION) {
+          messages.push(`Schema version mismatch. Viewer expects ${EXPECTED_SCHEMA_VERSION}, loaded ${schema}. Rendering attempted.`);
+        }
+        banner.innerHTML = messages.map((m) => `<div class="banner-item">${escapeHtml(m)}</div>`).join("");
+      }
+
+      function loadFromObject(raw) {
+        state.data = parseSnapshot(raw);
+        state.expandedWorkspaceIds.clear();
+        state.panel = { mode: "none", workspaceId: null, modelRef: null, tab: "Overview", diffNodeId: null };
+        state.auditView = null;
+        state.compare = { active: false, ref: null, ws: new Map(), model: new Map(), removed: [] };
+        compareLegend.style.display = "none";
+        dropZone.style.display = "none";
+        refreshAll();
+      }
+
+      function loadFromText(text) {
+        const parsed = JSON.parse(text);
+        loadFromObject(parsed);
+      }
+
+      function loadInitialParam() {
+        const params = new URLSearchParams(window.location.search);
+        const dataPath = params.get("data");
+        if (!dataPath) {
+          dropZone.style.display = "flex";
+          return;
+        }
+        fetch(dataPath).then((r) => {
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          return r.text();
+        }).then((txt) => {
+          loadFromText(txt);
+        }).catch((err) => {
+          banner.innerHTML = `<div class="banner-item">Failed to load ?data= file: ${escapeHtml(String(err))}</div>`;
+          dropZone.style.display = "flex";
+        });
+      }
+
+      function handleFilePicked(file, cb) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            cb(reader.result);
+          } catch (err) {
+            banner.innerHTML = `<div class="banner-item">Invalid JSON: ${escapeHtml(String(err))}</div>`;
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      function hookTopActions() {
+        document.getElementById("zoomInBtn").addEventListener("click", () => svg.transition().call(zoomBehavior.scaleBy, 1.2));
+        document.getElementById("zoomOutBtn").addEventListener("click", () => svg.transition().call(zoomBehavior.scaleBy, 0.83));
+        document.getElementById("fitBtn").addEventListener("click", fitGraph);
+        document.getElementById("resetBtn").addEventListener("click", () => {
+          graphNodes.forEach((n) => { n.fx = null; n.fy = null; });
+          simulation.alpha(0.95).restart();
+        });
+        document.getElementById("themeBtn").addEventListener("click", toggleTheme);
+        document.getElementById("helpBtn").addEventListener("click", () => { document.getElementById("helpModal").style.display = "flex"; });
+        document.getElementById("closeHelpBtn").addEventListener("click", () => { document.getElementById("helpModal").style.display = "none"; });
+        document.getElementById("compareBtn").addEventListener("click", () => comparePicker.click());
+        document.getElementById("sidebarToggle").addEventListener("click", () => sidebar.classList.toggle("open"));
+      }
+
+      function fitGraph() {
+        const nodes = graphNodes.filter((n) => Number.isFinite(n.x) && Number.isFinite(n.y));
+        if (!nodes.length) return;
+        const xMin = d3.min(nodes, (n) => n.x - n.radius);
+        const xMax = d3.max(nodes, (n) => n.x + n.radius);
+        const yMin = d3.min(nodes, (n) => n.y - n.radius);
+        const yMax = d3.max(nodes, (n) => n.y + n.radius);
+        const w = xMax - xMin;
+        const h = yMax - yMin;
+        const scale = Math.max(0.2, Math.min(2.5, 0.88 / Math.max(w / width, h / height)));
+        const tx = width / 2 - scale * (xMin + w / 2);
+        const ty = height / 2 - scale * (yMin + h / 2);
+        svg.transition().duration(420).call(zoomBehavior.transform, d3.zoomIdentity.translate(tx, ty).scale(scale));
+      }
+
+      function toggleTheme() {
+        state.theme = state.theme === "light" ? "dark" : "light";
+        document.body.setAttribute("data-theme", state.theme);
+      }
+
+      function wireFileLoading() {
+        dropZone.addEventListener("click", () => filePicker.click());
+        filePicker.addEventListener("change", () => {
+          const file = filePicker.files && filePicker.files[0];
+          if (!file) return;
+          handleFilePicked(file, loadFromText);
+        });
+        ["dragenter", "dragover"].forEach((evt) => dropZone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dropZone.classList.add("active");
+        }));
+        ["dragleave", "drop"].forEach((evt) => dropZone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dropZone.classList.remove("active");
+        }));
+        dropZone.addEventListener("drop", (e) => {
+          const file = e.dataTransfer.files && e.dataTransfer.files[0];
+          if (!file) return;
+          handleFilePicked(file, loadFromText);
+        });
+
+        comparePicker.addEventListener("change", () => {
+          const file = comparePicker.files && comparePicker.files[0];
+          if (!file) return;
+          if (!state.data) {
+            banner.innerHTML = `<div class="banner-item">Load a base snapshot first before comparing.</div>`;
+            return;
+          }
+          handleFilePicked(file, (text) => {
+            const ref = JSON.parse(text);
+            applyComparison(ref);
+          });
+        });
+      }
+
+      function applyComparison(ref) {
+        if (!ref || !Array.isArray(ref.workspaces)) return;
+        state.compare.active = true;
+        state.compare.ref = ref;
+        state.compare.ws = new Map();
+        state.compare.model = new Map();
+        state.compare.removed = [];
+        const curWsMap = new Map(state.data.workspaces.map((w) => [w.id, w]));
+        const refWsMap = new Map(ref.workspaces.map((w) => [w.id, w]));
+
+        curWsMap.forEach((w, id) => {
+          if (!refWsMap.has(id)) {
+            state.compare.ws.set(id, { status: "added", after: wsSnapshotForDiff(w) });
+            return;
+          }
+          const before = wsSnapshotForDiff(refWsMap.get(id));
+          const after = wsSnapshotForDiff(w);
+          if (JSON.stringify(before) !== JSON.stringify(after)) {
+            state.compare.ws.set(id, { status: "changed", before, after });
+          }
+        });
+        refWsMap.forEach((w, id) => {
+          if (!curWsMap.has(id)) {
+            state.compare.removed.push(`Workspace removed: ${w.name || id}`);
+          }
+        });
+
+        curWsMap.forEach((ws, wsId) => {
+          const refWs = refWsMap.get(wsId);
+          const refModels = new Map(((refWs && refWs.semanticModels) || []).map((m) => [m.id, m]));
+          const curModels = new Map((ws.semanticModels || []).map((m) => [m.id, m]));
+          curModels.forEach((m, mid) => {
+            const nodeId = `model:${wsId}:${mid}`;
+            if (!refModels.has(mid)) {
+              state.compare.model.set(nodeId, { status: "added", after: modelSnapshotForDiff(m) });
+            } else {
+              const b = modelSnapshotForDiff(refModels.get(mid));
+              const a = modelSnapshotForDiff(m);
+              if (JSON.stringify(a) !== JSON.stringify(b)) state.compare.model.set(nodeId, { status: "changed", before: b, after: a });
+            }
+          });
+          refModels.forEach((m, mid) => {
+            if (!curModels.has(mid)) state.compare.removed.push(`Model removed: ${m.name || mid} in ${ws.name}`);
+          });
+        });
+
+        compareLegend.style.display = "block";
+        renderGraph();
+      }
+
+      function wsSnapshotForDiff(ws) {
+        return {
+          tier: ws.capacityTier || "shared",
+          members: (ws.members || []).length,
+          reports: (ws.reports || []).length,
+          models: (ws.semanticModels || []).length,
+          dataflows: (ws.dataflows || []).length,
+          fabricItems: (ws.fabricItems || []).length,
+          failures: (ws.semanticModels || []).filter((m) => ((m.refreshHealth || {}).lastRefreshStatus === "Failed")).length
+        };
+      }
+
+      function modelSnapshotForDiff(m) {
+        const rh = m.refreshHealth || {};
+        return {
+          status: rh.lastRefreshStatus || null,
+          source: rh.source || null,
+          storage: m.targetStorageMode || null,
+          datasources: (m.datasources || []).length
+        };
+      }
+
+      function exportFilteredCsv() {
+        const rows = filteredWorkspaces().map((ws) => [
+          ws.id, ws.name, ws.capacityTier, ws.state,
+          ws.reports.length, ws.semanticModels.length, ws.dataflows.length, ws.fabricItems.length, ws.apps.length,
+          ws._stats.failures, ws._stats.unlabeledCount, ws._stats.orphanedModels
+        ]);
+        const header = ["workspaceId", "workspaceName", "capacityTier", "state", "reports", "semanticModels", "dataflows", "fabricItems", "apps", "failedModels", "unlabeledItems", "orphanedModels"];
+        const csv = [header].concat(rows).map((r) => r.map(csvEscape).join(",")).join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "filtered-workspaces.csv";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      }
+
+      function csvEscape(v) {
+        const s = String(v == null ? "" : v);
+        if (s.includes(",") || s.includes("\"") || s.includes("\n")) return `"${s.replace(/"/g, "\"\"")}"`;
+        return s;
+      }
+
+      function truncate(text, n) {
+        if (!text) return "";
+        return text.length > n ? text.slice(0, n - 1) + "..." : text;
+      }
+
+      function unique(items) {
+        return Array.from(new Set(items.filter(Boolean)));
+      }
+
+      function fmtDate(v) {
+        if (!v) return "-";
+        const d = new Date(v);
+        if (Number.isNaN(d.getTime())) return String(v);
+        return new Intl.DateTimeFormat(undefined, {
+          year: "numeric",
+          month: "short",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit"
+        }).format(d);
+      }
+
+      function groupCount(arr) {
+        const out = {};
+        arr.forEach((x) => { out[x] = (out[x] || 0) + 1; });
+        return out;
+      }
+
+      function roleRank(role) {
+        const map = { Admin: 1, Member: 2, Contributor: 3, Viewer: 4 };
+        return map[role] || 99;
+      }
+
+      function roleBadge(role) {
+        if (role === "Admin") return `<span class="pill bad">Admin</span>`;
+        if (role === "Member") return `<span class="pill" style="border-color:#447ed4;color:#2d5e9f;">Member</span>`;
+        if (role === "Contributor") return `<span class="pill" style="border-color:#d39b2c;color:#99670a;">Contributor</span>`;
+        return `<span class="pill na">${escapeHtml(role || "Viewer")}</span>`;
+      }
+
+      function statusPill(status) {
+        if (status === "Completed") return `<span class="pill ok">Completed</span>`;
+        if (status === "Failed") return `<span class="pill bad">Failed</span>`;
+        if (status === "Cancelled") return `<span class="pill na">Cancelled</span>`;
+        return `<span class="pill na">N/A</span>`;
+      }
+
+      function durationText(start, end) {
+        if (!start || !end) return "-";
+        const s = new Date(start);
+        const e = new Date(end);
+        const sec = Math.round((e - s) / 1000);
+        return secondsToText(sec);
+      }
+
+      function secondsToText(sec) {
+        if (sec == null || Number.isNaN(sec)) return "-";
+        const total = Math.max(0, Math.round(sec));
+        const m = Math.floor(total / 60);
+        const s = total % 60;
+        if (m > 0) return `${m}m ${s}s`;
+        return `${s}s`;
+      }
+
+      function parseServiceException(raw) {
+        if (!raw) return null;
+        if (typeof raw === "object") return raw;
+        if (typeof raw !== "string") return null;
+        try { return JSON.parse(raw); } catch (_) { return { errorCode: raw, message: "" }; }
+      }
+
+      function mapErrorCode(code) {
+        const text = String(code || "");
+        if (/CredentialsNotSpecified/i.test(text)) return "Data source credentials not configured";
+        if (/DatasourceUnreachable/i.test(text)) return "Data source could not be reached";
+        if (/ModelRefreshFailed/i.test(text)) return "General refresh failure";
+        return text || "Unknown refresh error";
+      }
+
+      function escapeHtml(value) {
+        return String(value == null ? "" : value)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll("\"", "&quot;")
+          .replaceAll("'", "&#39;");
+      }
+
+      function escapeHtmlAttr(value) {
+        return escapeHtml(value).replaceAll("`", "");
+      }
+
+      window.addEventListener("resize", () => {
+        resize();
+        renderGraph();
+      });
+
+      initGraph();
+      hookTopActions();
+      wireFileLoading();
+      loadInitialParam();
+    })();
+  </script>
+</body>
+</html>

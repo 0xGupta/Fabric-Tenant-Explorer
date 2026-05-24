@@ -1,0 +1,1184 @@
+{
+  "meta": {
+    "exportedAt": "2026-05-24T10:15:32Z",
+    "exportedBy": "spn://fabric-tenant-exporter",
+    "tenantId": "9f3e5d7b-bfde-4f3a-9dd0-89b7af4bb6a1",
+    "tenantName": "Contoso Fabric Tenant",
+    "schemaVersion": "1.0",
+    "scannerEnriched": true,
+    "fabricApiCalled": true
+  },
+  "capacities": [
+    {
+      "id": "11111111-1111-1111-1111-111111111111",
+      "displayName": "Contoso Fabric Capacity",
+      "sku": "F64",
+      "region": "East US",
+      "state": "Active",
+      "admins": [
+        "fabric-admin@contoso.com",
+        "bi-platform@contoso.com"
+      ]
+    },
+    {
+      "id": "22222222-2222-2222-2222-222222222222",
+      "displayName": "Contoso Premium Capacity",
+      "sku": "P1",
+      "region": "East US 2",
+      "state": "Active",
+      "admins": [
+        "premium-admin@contoso.com"
+      ]
+    }
+  ],
+  "workspaces": [
+    {
+      "id": "aaaaaaaa-0000-0000-0000-000000000001",
+      "name": "Finance Fabric Analytics",
+      "type": "Workspace",
+      "state": "Active",
+      "capacityId": "11111111-1111-1111-1111-111111111111",
+      "capacityTier": "fabric",
+      "fabricEnabled": true,
+      "isOnDedicatedCapacity": true,
+      "description": "Core finance reporting with OneLake-backed planning models.",
+      "members": [
+        {
+          "identifier": "ana.morris@contoso.com",
+          "displayName": "Ana Morris",
+          "emailAddress": "ana.morris@contoso.com",
+          "principalType": "User",
+          "role": "Admin"
+        },
+        {
+          "identifier": "finance-analysts",
+          "displayName": "Finance Analysts",
+          "emailAddress": "finance-analysts@contoso.com",
+          "principalType": "Group",
+          "role": "Member"
+        },
+        {
+          "identifier": "svc-fin-automation",
+          "displayName": "Finance Automation App",
+          "emailAddress": "",
+          "principalType": "App",
+          "role": "Contributor"
+        },
+        {
+          "identifier": "cfo@contoso.com",
+          "displayName": "Chris Foley",
+          "emailAddress": "cfo@contoso.com",
+          "principalType": "User",
+          "role": "Viewer"
+        }
+      ],
+      "reports": [
+        {
+          "id": "aaaa1000-0000-0000-0000-000000000001",
+          "name": "Executive Margin Dashboard",
+          "reportType": "PowerBIReport",
+          "datasetId": "aaaa2000-0000-0000-0000-000000000001",
+          "sensitivityLabel": "Confidential"
+        },
+        {
+          "id": "aaaa1000-0000-0000-0000-000000000002",
+          "name": "Cash Forecast Paginated",
+          "reportType": "PaginatedReport",
+          "datasetId": null,
+          "sensitivityLabel": "General"
+        }
+      ],
+      "semanticModels": [
+        {
+          "id": "aaaa2000-0000-0000-0000-000000000001",
+          "name": "Finance Sales Model",
+          "configuredBy": "ana.morris@contoso.com",
+          "isRefreshable": true,
+          "isOnPremGatewayRequired": false,
+          "targetStorageMode": "Import",
+          "endorsement": "Certified",
+          "sensitivityLabel": "Confidential",
+          "upstreamDataflows": [
+            "aaaa3000-0000-0000-0000-000000000001"
+          ],
+          "datasources": [
+            {
+              "datasourceType": "Sql",
+              "datasourceId": "aaaa4000-0000-0000-0000-000000000001",
+              "gatewayId": "aaaa5000-0000-0000-0000-000000000001",
+              "gatewayType": "Enterprise",
+              "connectionDetails": {
+                "server": "sql-prd-eus.contoso.local",
+                "database": "FinanceDW"
+              },
+              "connectionString": "Server=sql-prd-eus.contoso.local;Database=FinanceDW"
+            },
+            {
+              "datasourceType": "SharePoint",
+              "datasourceId": "aaaa4000-0000-0000-0000-000000000002",
+              "gatewayId": null,
+              "connectionDetails": {
+                "url": "https://contoso.sharepoint.com/sites/finance"
+              },
+              "connectionString": null
+            }
+          ],
+          "refreshHealth": {
+            "source": "refreshables_api",
+            "lastRefreshStatus": "Completed",
+            "lastRefreshStart": "2026-05-24T05:00:12Z",
+            "lastRefreshEnd": "2026-05-24T05:08:47Z",
+            "lastRefreshType": "Scheduled",
+            "refreshCount": 26,
+            "refreshFailures": 1,
+            "averageDurationSeconds": 461.5,
+            "medianDurationSeconds": 449.0,
+            "refreshesPerDay": 3.0,
+            "schedule": {
+              "enabled": true,
+              "days": [
+                "Monday",
+                "Tuesday",
+                "Wednesday",
+                "Thursday",
+                "Friday"
+              ],
+              "times": [
+                "05:00",
+                "11:00",
+                "17:00"
+              ],
+              "localTimeZoneId": "UTC",
+              "notifyOption": "MailOnFailure"
+            },
+            "refreshHistory": [
+              {
+                "started": "2026-05-24T05:00:12Z",
+                "ended": "2026-05-24T05:08:47Z",
+                "durationSeconds": 515,
+                "type": "Scheduled",
+                "status": "Completed",
+                "serviceExceptionJson": null
+              },
+              {
+                "started": "2026-05-23T17:00:03Z",
+                "ended": "2026-05-23T17:03:49Z",
+                "durationSeconds": 226,
+                "type": "Scheduled",
+                "status": "Failed",
+                "serviceExceptionJson": "{\"errorCode\":\"ModelRefreshFailed_CredentialsNotSpecified\",\"message\":\"Credentials were not provided for one or more data sources.\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "aaaa2000-0000-0000-0000-000000000002",
+          "name": "Finance Forecast Lakehouse Model",
+          "configuredBy": "bi-platform@contoso.com",
+          "isRefreshable": true,
+          "isOnPremGatewayRequired": false,
+          "targetStorageMode": "DirectLake",
+          "endorsement": "Promoted",
+          "sensitivityLabel": "General",
+          "datasources": [
+            {
+              "datasourceType": "Lakehouse",
+              "datasourceId": "aaaa4000-0000-0000-0000-000000000003",
+              "gatewayId": null,
+              "connectionDetails": {
+                "oneLakePath": "https://onelake.dfs.fabric.microsoft.com/finance/lakehouse"
+              },
+              "connectionString": null
+            }
+          ],
+          "refreshHealth": {
+            "source": "refreshables_api",
+            "lastRefreshStatus": "Completed",
+            "lastRefreshStart": "2026-05-24T04:00:00Z",
+            "lastRefreshEnd": "2026-05-24T04:01:05Z",
+            "lastRefreshType": "ViaApi",
+            "refreshCount": 12,
+            "refreshFailures": 0,
+            "averageDurationSeconds": 67.2,
+            "medianDurationSeconds": 62.0,
+            "refreshesPerDay": 1.0,
+            "schedule": {
+              "enabled": true,
+              "days": [
+                "Sunday"
+              ],
+              "times": [
+                "04:00"
+              ],
+              "localTimeZoneId": "UTC",
+              "notifyOption": "NoNotification"
+            },
+            "refreshHistory": []
+          }
+        }
+      ],
+      "dataflows": [
+        {
+          "objectId": "aaaa3000-0000-0000-0000-000000000001",
+          "name": "ERP Staging Flow",
+          "description": "Normalizes ERP extracts for downstream semantic models.",
+          "modifiedDateTime": "2026-05-23T22:11:00Z",
+          "sensitivityLabel": "Confidential"
+        }
+      ],
+      "fabricItems": [
+        {
+          "id": "aaaa6000-0000-0000-0000-000000000001",
+          "displayName": "Finance Lakehouse",
+          "description": "Curated finance one-lake tables.",
+          "type": "Lakehouse",
+          "sensitivityLabel": "Confidential"
+        },
+        {
+          "id": "aaaa6000-0000-0000-0000-000000000002",
+          "displayName": "Finance Warehouse",
+          "description": "Star schema warehouse for board reporting.",
+          "type": "Warehouse",
+          "sensitivityLabel": "Confidential"
+        },
+        {
+          "id": "aaaa6000-0000-0000-0000-000000000003",
+          "displayName": "Finance KPI Notebook",
+          "description": "Notebook for margin KPI engineering.",
+          "type": "Notebook",
+          "sensitivityLabel": "General"
+        },
+        {
+          "id": "aaaa6000-0000-0000-0000-000000000004",
+          "displayName": "Finance ELT Pipeline",
+          "description": "Daily orchestrations from source to model.",
+          "type": "DataPipeline",
+          "sensitivityLabel": "General"
+        }
+      ],
+      "apps": [
+        {
+          "id": "10000000-0000-0000-0000-000000000001",
+          "name": "Finance Command Center",
+          "description": "Executive app for finance KPIs and forecast views.",
+          "publishedBy": "ana.morris@contoso.com",
+          "lastUpdate": "2026-05-22T13:40:00Z",
+          "workspaceId": "aaaaaaaa-0000-0000-0000-000000000001",
+          "users": [
+            {
+              "identifier": "cfo@contoso.com",
+              "displayName": "Chris Foley",
+              "emailAddress": "cfo@contoso.com",
+              "appUserAccessRight": "ReadExplore",
+              "principalType": "User"
+            },
+            {
+              "identifier": "finance-directors",
+              "displayName": "Finance Directors",
+              "emailAddress": "finance-directors@contoso.com",
+              "appUserAccessRight": "ReadCopyExplore",
+              "principalType": "Group"
+            },
+            {
+              "identifier": "svc-board-export",
+              "displayName": "Board Exporter",
+              "emailAddress": "",
+              "appUserAccessRight": "ReadExplore",
+              "principalType": "App"
+            },
+            {
+              "identifier": "controller@contoso.com",
+              "displayName": "May Patel",
+              "emailAddress": "controller@contoso.com",
+              "appUserAccessRight": "ReadExplore",
+              "principalType": "User"
+            }
+          ],
+          "includedReportIds": [
+            "aaaa1000-0000-0000-0000-000000000001",
+            "aaaa1000-0000-0000-0000-000000000002"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aaaaaaaa-0000-0000-0000-000000000002",
+      "name": "Supply Chain Fabric Ops",
+      "type": "Workspace",
+      "state": "Active",
+      "capacityId": "11111111-1111-1111-1111-111111111111",
+      "capacityTier": "fabric",
+      "fabricEnabled": true,
+      "isOnDedicatedCapacity": true,
+      "description": "Inventory operations analytics and supplier telemetry.",
+      "members": [
+        {
+          "identifier": "maria.gomez@contoso.com",
+          "displayName": "Maria Gomez",
+          "emailAddress": "maria.gomez@contoso.com",
+          "principalType": "User",
+          "role": "Admin"
+        },
+        {
+          "identifier": "supply-chain-team",
+          "displayName": "Supply Chain Team",
+          "emailAddress": "supply-chain-team@contoso.com",
+          "principalType": "Group",
+          "role": "Member"
+        }
+      ],
+      "reports": [
+        {
+          "id": "bbbb1000-0000-0000-0000-000000000001",
+          "name": "Inventory Control Tower",
+          "reportType": "PowerBIReport",
+          "datasetId": "bbbb2000-0000-0000-0000-000000000001",
+          "sensitivityLabel": "Confidential"
+        },
+        {
+          "id": "bbbb1000-0000-0000-0000-000000000002",
+          "name": "Supplier Risk Signals",
+          "reportType": "PowerBIReport",
+          "datasetId": "bbbb2000-0000-0000-0000-000000000002",
+          "sensitivityLabel": "General"
+        }
+      ],
+      "semanticModels": [
+        {
+          "id": "bbbb2000-0000-0000-0000-000000000001",
+          "name": "SCM Inventory Model",
+          "configuredBy": "maria.gomez@contoso.com",
+          "isRefreshable": true,
+          "isOnPremGatewayRequired": true,
+          "targetStorageMode": "DirectQuery",
+          "endorsement": "Promoted",
+          "sensitivityLabel": "Confidential",
+          "datasources": [
+            {
+              "datasourceType": "Sql",
+              "datasourceId": "bbbb4000-0000-0000-0000-000000000001",
+              "gatewayId": "bbbb5000-0000-0000-0000-000000000001",
+              "gatewayType": "Enterprise",
+              "connectionDetails": {
+                "server": "sql-supply-prd.contoso.local",
+                "database": "WarehouseOps"
+              },
+              "connectionString": "Server=sql-supply-prd.contoso.local;Database=WarehouseOps"
+            }
+          ],
+          "refreshHealth": {
+            "source": "refreshables_api",
+            "lastRefreshStatus": "Failed",
+            "lastRefreshStart": "2026-05-24T03:30:09Z",
+            "lastRefreshEnd": "2026-05-24T03:34:11Z",
+            "lastRefreshType": "Scheduled",
+            "refreshCount": 18,
+            "refreshFailures": 4,
+            "averageDurationSeconds": 262.0,
+            "medianDurationSeconds": 240.0,
+            "refreshesPerDay": 2.0,
+            "schedule": {
+              "enabled": true,
+              "days": [
+                "Monday",
+                "Tuesday",
+                "Wednesday",
+                "Thursday",
+                "Friday",
+                "Saturday",
+                "Sunday"
+              ],
+              "times": [
+                "03:30",
+                "15:30"
+              ],
+              "localTimeZoneId": "UTC",
+              "notifyOption": "MailOnFailure"
+            },
+            "refreshHistory": [
+              {
+                "started": "2026-05-24T03:30:09Z",
+                "ended": "2026-05-24T03:34:11Z",
+                "durationSeconds": 242,
+                "type": "Scheduled",
+                "status": "Failed",
+                "serviceExceptionJson": "{\"errorCode\":\"DatasourceUnreachable\",\"message\":\"The SQL endpoint did not respond before timeout.\"}"
+              },
+              {
+                "started": "2026-05-23T15:30:00Z",
+                "ended": "2026-05-23T15:33:45Z",
+                "durationSeconds": 225,
+                "type": "Scheduled",
+                "status": "Completed",
+                "serviceExceptionJson": null
+              }
+            ]
+          }
+        },
+        {
+          "id": "bbbb2000-0000-0000-0000-000000000002",
+          "name": "Vendor Risk Model",
+          "configuredBy": "supply-data@contoso.com",
+          "isRefreshable": true,
+          "isOnPremGatewayRequired": false,
+          "targetStorageMode": "Import",
+          "endorsement": "None",
+          "sensitivityLabel": "General",
+          "datasources": [
+            {
+              "datasourceType": "Salesforce",
+              "datasourceId": "bbbb4000-0000-0000-0000-000000000002",
+              "gatewayId": null,
+              "connectionDetails": {
+                "url": "https://login.salesforce.com"
+              },
+              "connectionString": null
+            }
+          ],
+          "refreshHealth": {
+            "source": "refreshables_api",
+            "lastRefreshStatus": "Completed",
+            "lastRefreshStart": "2026-05-23T22:00:00Z",
+            "lastRefreshEnd": "2026-05-23T22:06:00Z",
+            "lastRefreshType": "Scheduled",
+            "refreshCount": 12,
+            "refreshFailures": 0,
+            "averageDurationSeconds": 355.0,
+            "medianDurationSeconds": 342.0,
+            "refreshesPerDay": 1.0,
+            "schedule": {
+              "enabled": true,
+              "days": [
+                "Monday",
+                "Wednesday",
+                "Friday"
+              ],
+              "times": [
+                "22:00"
+              ],
+              "localTimeZoneId": "UTC",
+              "notifyOption": "NoNotification"
+            },
+            "refreshHistory": []
+          }
+        }
+      ],
+      "dataflows": [
+        {
+          "objectId": "bbbb3000-0000-0000-0000-000000000001",
+          "name": "Supplier Master Flow",
+          "description": "Cleans and enriches supplier dimensions.",
+          "modifiedDateTime": "2026-05-23T18:30:00Z",
+          "sensitivityLabel": "General"
+        }
+      ],
+      "fabricItems": [
+        {
+          "id": "bbbb6000-0000-0000-0000-000000000001",
+          "displayName": "Supply Eventhouse",
+          "description": "Streaming logistics events.",
+          "type": "Eventhouse",
+          "sensitivityLabel": "General"
+        },
+        {
+          "id": "bbbb6000-0000-0000-0000-000000000002",
+          "displayName": "Supply KQL DB",
+          "description": "KQL DB for transport telemetry.",
+          "type": "KQLDatabase",
+          "sensitivityLabel": "General"
+        },
+        {
+          "id": "bbbb6000-0000-0000-0000-000000000003",
+          "displayName": "Supplier Mirror",
+          "description": "Mirrored database from ERP vendor store.",
+          "type": "MirroredDatabase",
+          "sensitivityLabel": "Confidential"
+        }
+      ],
+      "apps": []
+    },
+    {
+      "id": "aaaaaaaa-0000-0000-0000-000000000003",
+      "name": "Marketing Insights Lab",
+      "type": "Workspace",
+      "state": "Active",
+      "capacityId": "11111111-1111-1111-1111-111111111111",
+      "capacityTier": "fabric",
+      "fabricEnabled": true,
+      "isOnDedicatedCapacity": true,
+      "description": "Experimentation workspace with mixed production readiness.",
+      "members": [
+        {
+          "identifier": "nina.cho@contoso.com",
+          "displayName": "Nina Cho",
+          "emailAddress": "nina.cho@contoso.com",
+          "principalType": "User",
+          "role": "Admin"
+        },
+        {
+          "identifier": "marketing-analytics",
+          "displayName": "Marketing Analytics",
+          "emailAddress": "marketing-analytics@contoso.com",
+          "principalType": "Group",
+          "role": "Contributor"
+        }
+      ],
+      "reports": [
+        {
+          "id": "cccc1000-0000-0000-0000-000000000001",
+          "name": "Campaign Performance",
+          "reportType": "PowerBIReport",
+          "datasetId": "cccc2000-0000-0000-0000-000000000001",
+          "sensitivityLabel": "General"
+        }
+      ],
+      "semanticModels": [
+        {
+          "id": "cccc2000-0000-0000-0000-000000000001",
+          "name": "Campaign Attribution",
+          "configuredBy": "nina.cho@contoso.com",
+          "isRefreshable": true,
+          "isOnPremGatewayRequired": false,
+          "targetStorageMode": "Import",
+          "endorsement": "None",
+          "sensitivityLabel": "General",
+          "datasources": [
+            {
+              "datasourceType": "Web",
+              "datasourceId": "cccc4000-0000-0000-0000-000000000001",
+              "gatewayId": null,
+              "connectionDetails": {
+                "url": "https://api.campaign-ops.contoso.com/v1/export"
+              },
+              "connectionString": null
+            }
+          ],
+          "refreshHealth": {
+            "source": "refreshables_api",
+            "lastRefreshStatus": "Completed",
+            "lastRefreshStart": "2026-05-24T01:00:00Z",
+            "lastRefreshEnd": "2026-05-24T01:07:10Z",
+            "lastRefreshType": "Scheduled",
+            "refreshCount": 14,
+            "refreshFailures": 1,
+            "averageDurationSeconds": 410.0,
+            "medianDurationSeconds": 398.0,
+            "refreshesPerDay": 1.0,
+            "schedule": {
+              "enabled": true,
+              "days": [
+                "Monday",
+                "Tuesday",
+                "Wednesday",
+                "Thursday",
+                "Friday"
+              ],
+              "times": [
+                "01:00"
+              ],
+              "localTimeZoneId": "UTC",
+              "notifyOption": "MailOnFailure"
+            },
+            "refreshHistory": []
+          }
+        },
+        {
+          "id": "cccc2000-0000-0000-0000-000000000002",
+          "name": "Ad Spend Sandbox",
+          "configuredBy": "marketing-analytics@contoso.com",
+          "isRefreshable": false,
+          "isOnPremGatewayRequired": false,
+          "targetStorageMode": "DirectLake",
+          "endorsement": "None",
+          "sensitivityLabel": null,
+          "datasources": [],
+          "refreshHealth": {
+            "source": "unavailable",
+            "lastRefreshStatus": null,
+            "lastRefreshStart": null,
+            "lastRefreshEnd": null,
+            "lastRefreshType": null,
+            "refreshCount": 0,
+            "refreshFailures": 0,
+            "averageDurationSeconds": 0.0,
+            "medianDurationSeconds": 0.0,
+            "refreshesPerDay": 0.0,
+            "schedule": {
+              "enabled": false,
+              "days": [],
+              "times": [],
+              "localTimeZoneId": "UTC",
+              "notifyOption": "NoNotification"
+            },
+            "refreshHistory": []
+          }
+        }
+      ],
+      "dataflows": [],
+      "fabricItems": [
+        {
+          "id": "cccc6000-0000-0000-0000-000000000001",
+          "displayName": "Marketing Lakehouse",
+          "description": "Raw and curated campaign interactions.",
+          "type": "Lakehouse",
+          "sensitivityLabel": "General"
+        }
+      ],
+      "apps": []
+    },
+    {
+      "id": "aaaaaaaa-0000-0000-0000-000000000004",
+      "name": "Executive BI Premium",
+      "type": "Workspace",
+      "state": "Active",
+      "capacityId": "22222222-2222-2222-2222-222222222222",
+      "capacityTier": "premium",
+      "fabricEnabled": false,
+      "isOnDedicatedCapacity": true,
+      "description": "Board-level KPI workspace on dedicated Premium capacity.",
+      "members": [
+        {
+          "identifier": "sam.rivera@contoso.com",
+          "displayName": "Sam Rivera",
+          "emailAddress": "sam.rivera@contoso.com",
+          "principalType": "User",
+          "role": "Admin"
+        },
+        {
+          "identifier": "exec-office",
+          "displayName": "Executive Office",
+          "emailAddress": "exec-office@contoso.com",
+          "principalType": "Group",
+          "role": "Viewer"
+        }
+      ],
+      "reports": [
+        {
+          "id": "dddd1000-0000-0000-0000-000000000001",
+          "name": "Board KPI Pack",
+          "reportType": "PowerBIReport",
+          "datasetId": "dddd2000-0000-0000-0000-000000000001",
+          "sensitivityLabel": "HighlyConfidential"
+        },
+        {
+          "id": "dddd1000-0000-0000-0000-000000000002",
+          "name": "Monthly Narrative",
+          "reportType": "PaginatedReport",
+          "datasetId": null,
+          "sensitivityLabel": "HighlyConfidential"
+        }
+      ],
+      "semanticModels": [
+        {
+          "id": "dddd2000-0000-0000-0000-000000000001",
+          "name": "Executive KPI Model",
+          "configuredBy": "sam.rivera@contoso.com",
+          "isRefreshable": true,
+          "isOnPremGatewayRequired": false,
+          "targetStorageMode": "Import",
+          "endorsement": "Certified",
+          "sensitivityLabel": "HighlyConfidential",
+          "datasources": [
+            {
+              "datasourceType": "Sql",
+              "datasourceId": "dddd4000-0000-0000-0000-000000000001",
+              "gatewayId": null,
+              "connectionDetails": {
+                "server": "sql-exec.contoso.local",
+                "database": "ExecutiveMart"
+              },
+              "connectionString": "Server=sql-exec.contoso.local;Database=ExecutiveMart"
+            }
+          ],
+          "refreshHealth": {
+            "source": "refreshables_api",
+            "lastRefreshStatus": "Completed",
+            "lastRefreshStart": "2026-05-24T02:10:00Z",
+            "lastRefreshEnd": "2026-05-24T02:12:43Z",
+            "lastRefreshType": "Scheduled",
+            "refreshCount": 20,
+            "refreshFailures": 0,
+            "averageDurationSeconds": 174.0,
+            "medianDurationSeconds": 170.0,
+            "refreshesPerDay": 2.0,
+            "schedule": {
+              "enabled": true,
+              "days": [
+                "Monday",
+                "Tuesday",
+                "Wednesday",
+                "Thursday",
+                "Friday"
+              ],
+              "times": [
+                "02:10",
+                "14:10"
+              ],
+              "localTimeZoneId": "UTC",
+              "notifyOption": "NoNotification"
+            },
+            "refreshHistory": []
+          }
+        }
+      ],
+      "dataflows": [
+        {
+          "objectId": "dddd3000-0000-0000-0000-000000000001",
+          "name": "Board Data Prep",
+          "description": "Prepares board-ready monthly aggregation tables.",
+          "modifiedDateTime": "2026-05-22T20:00:00Z",
+          "sensitivityLabel": "HighlyConfidential"
+        }
+      ],
+      "fabricItems": [],
+      "apps": [
+        {
+          "id": "10000000-0000-0000-0000-000000000002",
+          "name": "Executive Leadership App",
+          "description": "Curated app for executive steering committee.",
+          "publishedBy": "sam.rivera@contoso.com",
+          "lastUpdate": "2026-05-20T15:25:00Z",
+          "workspaceId": "aaaaaaaa-0000-0000-0000-000000000004",
+          "users": [
+            {
+              "identifier": "ceo@contoso.com",
+              "displayName": "Alex Phelps",
+              "emailAddress": "ceo@contoso.com",
+              "appUserAccessRight": "ReadExplore",
+              "principalType": "User"
+            },
+            {
+              "identifier": "coo@contoso.com",
+              "displayName": "Jordan Lee",
+              "emailAddress": "coo@contoso.com",
+              "appUserAccessRight": "ReadExplore",
+              "principalType": "User"
+            },
+            {
+              "identifier": "exec-office",
+              "displayName": "Executive Office",
+              "emailAddress": "exec-office@contoso.com",
+              "appUserAccessRight": "ReadCopyExplore",
+              "principalType": "Group"
+            }
+          ],
+          "includedReportIds": [
+            "dddd1000-0000-0000-0000-000000000001"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aaaaaaaa-0000-0000-0000-000000000005",
+      "name": "HR Insights Premium",
+      "type": "Workspace",
+      "state": "Active",
+      "capacityId": "22222222-2222-2222-2222-222222222222",
+      "capacityTier": "premium",
+      "fabricEnabled": false,
+      "isOnDedicatedCapacity": true,
+      "description": "People analytics and compliance reporting.",
+      "members": [
+        {
+          "identifier": "hr.admin@contoso.com",
+          "displayName": "Harper Singh",
+          "emailAddress": "hr.admin@contoso.com",
+          "principalType": "User",
+          "role": "Admin"
+        },
+        {
+          "identifier": "hr-team",
+          "displayName": "HR Team",
+          "emailAddress": "hr-team@contoso.com",
+          "principalType": "Group",
+          "role": "Member"
+        },
+        {
+          "identifier": "auditor@contoso.com",
+          "displayName": "Ira Gomez",
+          "emailAddress": "auditor@contoso.com",
+          "principalType": "User",
+          "role": "Viewer"
+        }
+      ],
+      "reports": [
+        {
+          "id": "eeee1000-0000-0000-0000-000000000001",
+          "name": "Attrition and Hiring",
+          "reportType": "PowerBIReport",
+          "datasetId": "eeee2000-0000-0000-0000-000000000001",
+          "sensitivityLabel": "Confidential"
+        }
+      ],
+      "semanticModels": [
+        {
+          "id": "eeee2000-0000-0000-0000-000000000001",
+          "name": "HR Core Model",
+          "configuredBy": "hr.admin@contoso.com",
+          "isRefreshable": true,
+          "isOnPremGatewayRequired": true,
+          "targetStorageMode": "Import",
+          "endorsement": "None",
+          "sensitivityLabel": "Confidential",
+          "datasources": [
+            {
+              "datasourceType": "Oracle",
+              "datasourceId": "eeee4000-0000-0000-0000-000000000001",
+              "gatewayId": null,
+              "gatewayType": "Personal",
+              "connectionDetails": {
+                "server": "hr-oracle.contoso.local",
+                "database": "HRPRD"
+              },
+              "connectionString": "Server=hr-oracle.contoso.local;Database=HRPRD"
+            }
+          ],
+          "refreshHealth": {
+            "source": "refreshables_api",
+            "lastRefreshStatus": "Failed",
+            "lastRefreshStart": "2026-05-24T00:15:00Z",
+            "lastRefreshEnd": "2026-05-24T00:20:50Z",
+            "lastRefreshType": "Scheduled",
+            "refreshCount": 10,
+            "refreshFailures": 3,
+            "averageDurationSeconds": 330.0,
+            "medianDurationSeconds": 315.0,
+            "refreshesPerDay": 1.0,
+            "schedule": {
+              "enabled": true,
+              "days": [
+                "Monday",
+                "Tuesday",
+                "Wednesday",
+                "Thursday",
+                "Friday"
+              ],
+              "times": [
+                "00:15"
+              ],
+              "localTimeZoneId": "UTC",
+              "notifyOption": "MailOnFailure"
+            },
+            "refreshHistory": [
+              {
+                "started": "2026-05-24T00:15:00Z",
+                "ended": "2026-05-24T00:20:50Z",
+                "durationSeconds": 350,
+                "type": "Scheduled",
+                "status": "Failed",
+                "serviceExceptionJson": "{\"errorCode\":\"ModelRefreshFailed\",\"message\":\"A processing exception occurred while applying calculated columns.\"}"
+              }
+            ]
+          }
+        }
+      ],
+      "dataflows": [],
+      "fabricItems": [],
+      "apps": []
+    },
+    {
+      "id": "aaaaaaaa-0000-0000-0000-000000000006",
+      "name": "Operations Control Premium",
+      "type": "Workspace",
+      "state": "Active",
+      "capacityId": "22222222-2222-2222-2222-222222222222",
+      "capacityTier": "premium",
+      "fabricEnabled": false,
+      "isOnDedicatedCapacity": true,
+      "description": "Operational metrics workspace, currently under rework.",
+      "members": [
+        {
+          "identifier": "ops.lead@contoso.com",
+          "displayName": "Robin Watts",
+          "emailAddress": "ops.lead@contoso.com",
+          "principalType": "User",
+          "role": "Admin"
+        }
+      ],
+      "reports": [],
+      "semanticModels": [
+        {
+          "id": "ffff2000-0000-0000-0000-000000000001",
+          "name": "Operations Draft Model",
+          "configuredBy": "ops.lead@contoso.com",
+          "isRefreshable": false,
+          "isOnPremGatewayRequired": false,
+          "targetStorageMode": "DirectLake",
+          "endorsement": "None",
+          "sensitivityLabel": null,
+          "datasources": [],
+          "refreshHealth": {
+            "source": "unavailable",
+            "lastRefreshStatus": null,
+            "lastRefreshStart": null,
+            "lastRefreshEnd": null,
+            "lastRefreshType": null,
+            "refreshCount": 0,
+            "refreshFailures": 0,
+            "averageDurationSeconds": 0.0,
+            "medianDurationSeconds": 0.0,
+            "refreshesPerDay": 0.0,
+            "schedule": {
+              "enabled": false,
+              "days": [],
+              "times": [],
+              "localTimeZoneId": "UTC",
+              "notifyOption": "NoNotification"
+            },
+            "refreshHistory": []
+          }
+        }
+      ],
+      "dataflows": [],
+      "fabricItems": [],
+      "apps": []
+    },
+    {
+      "id": "aaaaaaaa-0000-0000-0000-000000000007",
+      "name": "Sales Ad Hoc Shared",
+      "type": "Workspace",
+      "state": "Active",
+      "capacityId": null,
+      "capacityTier": "shared",
+      "fabricEnabled": false,
+      "isOnDedicatedCapacity": false,
+      "description": "Regional sales self-service workspace on shared capacity.",
+      "members": [
+        {
+          "identifier": "sales.owner@contoso.com",
+          "displayName": "Casey Kim",
+          "emailAddress": "sales.owner@contoso.com",
+          "principalType": "User",
+          "role": "Admin"
+        },
+        {
+          "identifier": "sales-users",
+          "displayName": "Sales Users",
+          "emailAddress": "sales-users@contoso.com",
+          "principalType": "Group",
+          "role": "Contributor"
+        }
+      ],
+      "reports": [
+        {
+          "id": "77771000-0000-0000-0000-000000000001",
+          "name": "Regional Pipeline",
+          "reportType": "PowerBIReport",
+          "datasetId": "77772000-0000-0000-0000-000000000001",
+          "sensitivityLabel": "General"
+        }
+      ],
+      "semanticModels": [
+        {
+          "id": "77772000-0000-0000-0000-000000000001",
+          "name": "Sales Shared Model",
+          "configuredBy": "sales.owner@contoso.com",
+          "isRefreshable": true,
+          "isOnPremGatewayRequired": false,
+          "targetStorageMode": "Import",
+          "endorsement": "None",
+          "sensitivityLabel": "General",
+          "datasources": [
+            {
+              "datasourceType": "Web",
+              "datasourceId": "77774000-0000-0000-0000-000000000001",
+              "gatewayId": null,
+              "connectionDetails": {
+                "url": "https://api.sales.contoso.com/opportunities"
+              },
+              "connectionString": null
+            }
+          ],
+          "refreshHealth": {
+            "source": "group_endpoint",
+            "lastRefreshStatus": "Completed",
+            "lastRefreshStart": "2026-05-23T19:05:00Z",
+            "lastRefreshEnd": "2026-05-23T19:07:45Z",
+            "lastRefreshType": "Manual",
+            "refreshCount": 4,
+            "refreshFailures": 0,
+            "averageDurationSeconds": 170.0,
+            "medianDurationSeconds": 168.0,
+            "refreshesPerDay": 0.5,
+            "schedule": {
+              "enabled": false,
+              "days": [],
+              "times": [],
+              "localTimeZoneId": "UTC",
+              "notifyOption": "NoNotification"
+            },
+            "refreshHistory": [
+              {
+                "started": "2026-05-23T19:05:00Z",
+                "ended": "2026-05-23T19:07:45Z",
+                "durationSeconds": 165,
+                "type": "Manual",
+                "status": "Completed",
+                "serviceExceptionJson": null
+              }
+            ]
+          }
+        }
+      ],
+      "dataflows": [],
+      "fabricItems": [],
+      "apps": []
+    },
+    {
+      "id": "aaaaaaaa-0000-0000-0000-000000000008",
+      "name": "Self Service Sandbox",
+      "type": "Workspace",
+      "state": "Active",
+      "capacityId": null,
+      "capacityTier": "shared",
+      "fabricEnabled": false,
+      "isOnDedicatedCapacity": false,
+      "description": "Shared-capacity sandbox with intentionally sparse governance metadata.",
+      "members": [
+        {
+          "identifier": "sandbox-authors",
+          "displayName": "Sandbox Authors",
+          "emailAddress": "sandbox-authors@contoso.com",
+          "principalType": "Group",
+          "role": "Contributor"
+        },
+        {
+          "identifier": "intern.lee@contoso.com",
+          "displayName": "Evan Lee",
+          "emailAddress": "intern.lee@contoso.com",
+          "principalType": "User",
+          "role": "Viewer"
+        }
+      ],
+      "reports": [
+        {
+          "id": "88881000-0000-0000-0000-000000000001",
+          "name": "Sandbox Experiment",
+          "reportType": "PowerBIReport",
+          "datasetId": "88882000-0000-0000-0000-000000000001",
+          "sensitivityLabel": null
+        }
+      ],
+      "semanticModels": [
+        {
+          "id": "88882000-0000-0000-0000-000000000001",
+          "name": "Sandbox Model",
+          "configuredBy": "sandbox-authors@contoso.com",
+          "isRefreshable": true,
+          "isOnPremGatewayRequired": false,
+          "targetStorageMode": "Import",
+          "endorsement": "None",
+          "sensitivityLabel": null,
+          "datasources": [
+            {
+              "datasourceType": "Csv",
+              "datasourceId": "88884000-0000-0000-0000-000000000001",
+              "gatewayId": null,
+              "connectionDetails": {
+                "path": "https://contoso.blob.core.windows.net/sandbox/demo.csv"
+              },
+              "connectionString": null
+            }
+          ],
+          "refreshHealth": {
+            "source": "unavailable",
+            "lastRefreshStatus": null,
+            "lastRefreshStart": null,
+            "lastRefreshEnd": null,
+            "lastRefreshType": null,
+            "refreshCount": 0,
+            "refreshFailures": 0,
+            "averageDurationSeconds": 0.0,
+            "medianDurationSeconds": 0.0,
+            "refreshesPerDay": 0.0,
+            "schedule": {
+              "enabled": false,
+              "days": [],
+              "times": [],
+              "localTimeZoneId": "UTC",
+              "notifyOption": "NoNotification"
+            },
+            "refreshHistory": []
+          }
+        }
+      ],
+      "dataflows": [],
+      "fabricItems": [],
+      "apps": []
+    },
+    {
+      "id": "aaaaaaaa-0000-0000-0000-000000000009",
+      "name": "John Doe Personal Workspace",
+      "type": "PersonalGroup",
+      "state": "Active",
+      "capacityId": null,
+      "capacityTier": "shared",
+      "fabricEnabled": false,
+      "isOnDedicatedCapacity": false,
+      "description": "Personal workspace included for --include-personal testing.",
+      "members": [
+        {
+          "identifier": "john.doe@contoso.com",
+          "displayName": "John Doe",
+          "emailAddress": "john.doe@contoso.com",
+          "principalType": "User",
+          "role": "Admin"
+        }
+      ],
+      "reports": [],
+      "semanticModels": [
+        {
+          "id": "99992000-0000-0000-0000-000000000001",
+          "name": "Personal Trials Model",
+          "configuredBy": "john.doe@contoso.com",
+          "isRefreshable": false,
+          "isOnPremGatewayRequired": false,
+          "targetStorageMode": "Import",
+          "endorsement": "None",
+          "sensitivityLabel": null,
+          "datasources": [],
+          "refreshHealth": {
+            "source": "unavailable",
+            "lastRefreshStatus": null,
+            "lastRefreshStart": null,
+            "lastRefreshEnd": null,
+            "lastRefreshType": null,
+            "refreshCount": 0,
+            "refreshFailures": 0,
+            "averageDurationSeconds": 0.0,
+            "medianDurationSeconds": 0.0,
+            "refreshesPerDay": 0.0,
+            "schedule": {
+              "enabled": false,
+              "days": [],
+              "times": [],
+              "localTimeZoneId": "UTC",
+              "notifyOption": "NoNotification"
+            },
+            "refreshHistory": []
+          }
+        }
+      ],
+      "dataflows": [],
+      "fabricItems": [],
+      "apps": []
+    },
+    {
+      "id": "aaaaaaaa-0000-0000-0000-000000000010",
+      "name": "Legacy Migration Workspace",
+      "type": "Workspace",
+      "state": "Deleted",
+      "capacityId": null,
+      "capacityTier": "shared",
+      "fabricEnabled": false,
+      "isOnDedicatedCapacity": false,
+      "description": "Deleted workspace retained for filter and state handling.",
+      "members": [],
+      "reports": [],
+      "semanticModels": [],
+      "dataflows": [],
+      "fabricItems": [],
+      "apps": []
+    }
+  ]
+}
