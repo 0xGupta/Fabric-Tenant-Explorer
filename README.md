@@ -8,7 +8,7 @@
 
 ## What Is This?
 
-Fabric Tenant Explorer is a lightweight, open-source admin tool that gives you a visual map of your entire Power BI / Microsoft Fabric tenant. A Python script exports your tenant metadata — workspaces, semantic models, reports, apps, capacities, refresh health, and Fabric items — into a structured JSON snapshot. A single self-contained HTML file reads that snapshot and renders an interactive force-directed graph you can explore, drill into, and share with your team.
+Fabric Tenant Explorer is a lightweight, admin tool that gives you a visual map of your entire Power BI / Microsoft Fabric tenant. A Python script exports your tenant metadata — workspaces, semantic models, reports, apps, capacities, refresh health, and Fabric items — into a structured JSON snapshot. A single self-contained HTML file reads that snapshot and renders an interactive force-directed graph you can explore, drill into, and share with your team.
 
 No servers. No databases. No Fabric capacity required. Just Python, a browser, and your admin credentials.
 
